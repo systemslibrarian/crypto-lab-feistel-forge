@@ -162,7 +162,8 @@
     else dedupeBanner();
   })();
 </script>
-    <div id="app">
+    <div id="announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="app" tabindex="-1">
       <div class="cl-hero">
         <div class="cl-hero-main">
           <h1 class="cl-hero-title">Feistel Forge</h1>
@@ -184,6 +185,10 @@
         </aside>
       </div>
 
+      <aside class="challenge-callout" aria-label="Challenge entry">
+        <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+      </aside>
+
       <p class="scope-note">
         <strong>Not production cryptography.</strong> DES is broken and has been withdrawn since
         2005; nothing here is constant-time, and the CBC in this page is unauthenticated. Every
@@ -200,6 +205,7 @@
           <button class="tab-btn" role="tab" id="tab-sweet32" aria-selected="false" aria-controls="panel-sweet32" data-panel="sweet32" tabindex="-1">Sweet32</button>
           <button class="tab-btn" role="tab" id="tab-vectors" aria-selected="false" aria-controls="panel-vectors" data-panel="vectors" tabindex="-1">CAVP Vectors</button>
           <button class="tab-btn" role="tab" id="tab-rounds" aria-selected="false" aria-controls="panel-rounds" data-panel="rounds" tabindex="-1">How Many Rounds?</button>
+          <button class="tab-btn" role="tab" id="tab-challenge" aria-selected="false" aria-controls="panel-challenge" data-panel="challenge" tabindex="-1">Challenge</button>
         </div>
       </nav>
 
@@ -211,7 +217,12 @@
         <section id="panel-sweet32" class="panel" role="tabpanel" aria-labelledby="tab-sweet32" tabindex="0" hidden></section>
         <section id="panel-vectors" class="panel" role="tabpanel" aria-labelledby="tab-vectors" tabindex="0" hidden></section>
         <section id="panel-rounds" class="panel" role="tabpanel" aria-labelledby="tab-rounds" tabindex="0" hidden></section>
+        <section id="panel-challenge" class="panel challenge-shell" role="tabpanel" aria-labelledby="tab-challenge" tabindex="0" hidden>
+          <div id="challenge"></div>
+        </section>
       </main>
+
+      <section id="lecture-reading" class="reading-section" aria-labelledby="lecture-reading-title"></section>
 
       <footer class="scripture-footer">
         <p class="footer-links">

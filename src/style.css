@@ -878,6 +878,91 @@ body {
   margin-bottom: 0.6rem;
 }
 
+/* Shared Challenge rollout: the callout follows the unchanged hero, the
+   workspace is the final tab, and reading stays visible outside <main>. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.challenge-callout {
+  margin: 0 0 1.25rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background-color: color-mix(in oklab, var(--accent) 8%, var(--surface));
+}
+.challenge-callout a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+.challenge-callout a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+.challenge-shell { scroll-margin-top: 6rem; }
+#challenge.student-workspace {
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--surface);
+  --student-surface: var(--surface);
+  --student-surface-2: var(--surface-2);
+  --student-surface-3: var(--surface-3);
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent);
+  --student-accent-ink: var(--accent-ink);
+  --student-border: var(--border);
+  --student-border-strong: var(--control-edge);
+  --student-text: var(--text);
+  --student-text-dim: var(--text-dim);
+  --student-text-muted: var(--text-muted);
+  --student-alarm: var(--alarm);
+  --student-alarm-bg: #321815;
+  --student-alarm-ink: #ffe5d5;
+  --student-ok: var(--good);
+  --student-ok-bg: #10291f;
+  --student-ok-ink: #cff7de;
+  --student-warning: var(--warn);
+  --student-warning-bg: #302510;
+  --student-neutral: var(--text-dim);
+  --student-neutral-bg: var(--surface-2);
+}
+#challenge .student-card-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+.reading-section {
+  margin: 2rem 0;
+  padding: 1.35rem clamp(1rem, 4vw, 2.5rem);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--surface);
+}
+.reading-section h2 {
+  display: inline-block;
+  margin: 0;
+  padding-bottom: 0.35rem;
+  border-bottom: 3px solid var(--accent);
+}
+.reading-section > p,
+.reading-why { color: var(--text-dim); }
+.reading-refs {
+  color: var(--accent);
+  font-weight: 700;
+}
+.reading-list { padding-left: 1.25rem; }
+.reading-list li { margin: 1rem 0; overflow-wrap: anywhere; }
+
 /* ── Motion ──────────────────────────────────────────────────────────────── */
 
 /*

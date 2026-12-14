@@ -282,7 +282,11 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // into a named failure naming the locator.
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.addInitScript(() => {
+    // The shared Python runner creates an opaque-origin sandbox frame. Init
+    // scripts run there too, where localStorage is intentionally unavailable.
+    try { localStorage.setItem('theme', 'light'); } catch { /* top page is asserted below */ }
+  });
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -300,7 +304,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
 
   // ── The page really rendered ────────────────────────────────────────────
   await expect(page.locator('main')).toHaveCount(1);
-  await expect(page.locator('.tab-btn')).toHaveCount(7);
+  await expect(page.locator('.tab-btn')).toHaveCount(8);
 
   // The shared skip link points at an id that exists. axe's skip-link rule is
   // best-practice, not WCAG-tagged, so `withTags` never runs it — a skip link
@@ -331,6 +335,8 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
     await expect(page.locator(`#panel-${id}`)).toBeHidden();
     await expect(page.locator(`#panel-${id}`)).toBeEmpty();
   }
+  await expect(page.locator('#panel-challenge')).toBeHidden();
+  await expect(page.locator('#challenge')).toBeEmpty();
 
   // ── Every shipped control default ───────────────────────────────────────
   await expect(page.locator('#round-key')).toHaveValue('133457799bbcdff1');
@@ -1036,6 +1042,18 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#round-f').focus();
   await scanAt('the styled select focused');
   await driveRoundsStates(page, theme);
+
+  // ── Shared Python Challenge ─────────────────────────────────────────────
+  await openTab(page, /Challenge/, '#panel-challenge');
+  await expect(page.locator('#student-code')).toBeVisible();
+  await scanAt('Challenge: editor and instructions before Python is loaded');
+  await page.locator('#student-step').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 240_000 });
+  await scanAt('Challenge: a completed rejected recovery with measured results');
+  await page.locator('#student-code').fill("def recover(oracle) -> bytes:\n    raise ValueError('accessibility error state')\n");
+  await page.locator('#student-step').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 240_000 });
+  await scanAt('Challenge: a student exception with the fail-closed error status');
 }
 
 

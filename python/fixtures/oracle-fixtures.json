@@ -1,0 +1,37 @@
+{
+  "provenance": "The single-DES answer is the published FIPS worked example. The two 2DES cases were generated independently with OpenSSL 3's legacy-provider DES-ECB implementation and are reproduced separately by the browser and Python implementations.",
+  "published_single_des": {
+    "source": "FIPS 46-3 worked example",
+    "key": "133457799bbcdff1",
+    "plaintext": "0123456789abcdef",
+    "ciphertext": "85e813540f0ab405"
+  },
+  "cases": [
+    {
+      "id": "lower-slice",
+      "base": "0101010101010101",
+      "key_bits": 8,
+      "k1_index": 37,
+      "k2_index": 201,
+      "k1": "2580010101010101",
+      "k2": "c880010101010101",
+      "pairs": [
+        { "plaintext": "0123456789abcdef", "ciphertext": "7cdc2d9b0bc5b7e6" },
+        { "plaintext": "1111111111111111", "ciphertext": "f4ca31d02655ce0b" }
+      ]
+    },
+    {
+      "id": "upper-slice",
+      "base": "0101010101010101",
+      "key_bits": 8,
+      "k1_index": 242,
+      "k2_index": 19,
+      "k1": "f201010101010101",
+      "k2": "1380010101010101",
+      "pairs": [
+        { "plaintext": "fedcba9876543210", "ciphertext": "58d19f191be42669" },
+        { "plaintext": "0001020304050607", "ciphertext": "b5e9c38a7a7c0603" }
+      ]
+    }
+  ]
+}

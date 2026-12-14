@@ -19,6 +19,8 @@ import { renderMitmPanel } from './ui/mitmPanel';
 import { renderSweet32Panel } from './ui/sweet32Panel';
 import { renderVectorsPanel } from './ui/vectorsPanel';
 import { renderRoundsPanel } from './ui/roundsPanel';
+import { mountFeistelForgeChallenge } from './student-challenge';
+import { readingSectionMarkup } from './reading';
 
 type Renderer = (root: HTMLElement) => void;
 
@@ -30,6 +32,11 @@ const RENDERERS: Record<string, Renderer> = {
   sweet32: renderSweet32Panel,
   vectors: renderVectorsPanel,
   rounds: renderRoundsPanel,
+  challenge: (root) => {
+    const challenge = root.querySelector<HTMLElement>('#challenge');
+    if (!challenge) throw new Error('Challenge mount point is missing.');
+    mountFeistelForgeChallenge(challenge);
+  },
 };
 
 const rendered = new Set<string>();
@@ -60,11 +67,27 @@ function activate(name: string, focusTab: boolean): void {
   render(name);
 }
 
+function challengePanelFromHash(): string | null {
+  if (location.hash === '#student-adversary' || location.hash === '#attack-challenge') {
+    history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
+    return 'challenge';
+  }
+  if (location.hash === '#challenge' || location.hash.startsWith('#share=')) return 'challenge';
+  return null;
+}
+
 function start(): void {
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tab-btn')];
   tabs.forEach((tab, index) => {
     const name = tab.dataset.panel as string;
-    tab.addEventListener('click', () => activate(name, false));
+    tab.addEventListener('click', () => {
+      if (name === 'challenge') {
+        if (location.hash !== '#challenge') history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
+      } else if (['#challenge', '#student-adversary', '#attack-challenge'].includes(location.hash)) {
+        history.replaceState(null, '', `${location.pathname}${location.search}`);
+      }
+      activate(name, false);
+    });
     // Arrow-key navigation is what a tablist owes a keyboard user; without it
     // the roving tabindex traps them on whichever tab is selected.
     tab.addEventListener('keydown', (event) => {
@@ -81,7 +104,14 @@ function start(): void {
       activate(tabs[wrapped].dataset.panel as string, true);
     });
   });
-  render('round');
+  const reading = document.getElementById('lecture-reading');
+  if (!reading) throw new Error('Further reading mount point is missing.');
+  reading.innerHTML = readingSectionMarkup();
+  activate(challengePanelFromHash() ?? 'round', false);
+  window.addEventListener('hashchange', () => {
+    const panel = challengePanelFromHash();
+    if (panel) activate(panel, false);
+  });
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

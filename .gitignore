@@ -4,6 +4,9 @@ dist
 *.local
 playwright-report
 test-results
+mutation-logs
+__pycache__/
+*.py[cod]
 
 # Local working copy of the demo-authoring template. The tracked source of
 # truth is crypto-lab/audits/_MASTER-TEMPLATE.md; a committed copy here would

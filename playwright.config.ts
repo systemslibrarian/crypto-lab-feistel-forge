@@ -39,11 +39,26 @@ export default defineConfig({
     },
     {
       name: 'claims',
-      testMatch: /claims\.spec\.ts/,
+      testMatch: /(claims|challenge|reading)\.spec\.ts/,
       // An explicit action timeout, because without one a click that never
       // becomes actionable burns the whole test timeout and reports "3.0m"
       // instead of naming the locator it was waiting on.
       use: { ...devices['Desktop Chrome'], actionTimeout: 15_000 },
+    },
+    {
+      name: 'claims-mobile',
+      testMatch: /(claims|challenge|reading)\.spec\.ts/,
+      use: { ...devices['Pixel 5'], actionTimeout: 15_000 },
+    },
+    {
+      name: 'claims-firefox',
+      testMatch: /(claims|challenge|reading)\.spec\.ts/,
+      use: { ...devices['Desktop Firefox'], actionTimeout: 15_000 },
+    },
+    {
+      name: 'claims-webkit',
+      testMatch: /(claims|challenge|reading)\.spec\.ts/,
+      use: { ...devices['Desktop Safari'], actionTimeout: 15_000 },
     },
   ],
   webServer: {

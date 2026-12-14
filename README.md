@@ -6,6 +6,11 @@ leaking a session cookie out of CBC.
 
 **No key length repairs a block size.**
 
+The final **Challenge** lets students write `recover(oracle) -> bytes` in
+Python, meet two reduced DES key searches in the middle and measure whether the
+returned ordered key pair reproduces two fresh known pairs. A dependency-free
+take-home kit mirrors the browser game.
+
 **Live demo:** <https://systemslibrarian.github.io/crypto-lab-feistel-forge/>
 
 ---
@@ -142,6 +147,9 @@ unfortunately, still only 64 bits."
    independent random functions or the existing DES primitive, inspect every
    byte of a D3 transcript, and expose the shared-function construction with
    the swap test. Zero measured advantage is explicitly not a PRP certificate.
+8. **Challenge** — write a Python meet-in-the-middle attack against two fresh
+   public eight-bit DES key slices. Return exactly `K1||K2`; the checker
+   re-encrypts both known pairs and reports the DES operations actually used.
 
 ### Failure codes
 
@@ -292,7 +300,13 @@ npm run build      # typecheck + production build
 npx playwright install chromium
 npm run test:a11y  # the WCAG 2.1 A/AA gate against the production build
 npm run test:claims
+npm run test:challenge-mutations
 ```
+
+The `python/` practice kit has no third-party dependencies. From that
+directory, run `python run_game.py --trials 10 --solution
+solutions/meet_in_the_middle.py`, or replace the solution path with
+`starters/recover.py` while developing your own attack.
 
 `src/des/vectors.ts` is generated. `npm run vectors:build` re-downloads
 `KAT_TDES.zip` from NIST, refuses to write anything unless its SHA-256 matches
@@ -315,8 +329,9 @@ suites touches the network.
 
 ## Build & Verify
 
-**174 unit tests** across 9 files (`npm test`), plus **4 browser gate tests**
-and **38 claims tests**.
+**189 unit tests** across 11 files (`npm test`) and **5 native-Python kit
+tests**, plus **4 production accessibility configurations** and **192
+cross-browser claim, Challenge and Further-reading checks**.
 
 The known-answer gate is the load-bearing part. `src/des/vectors.ts` carries
 **299 CAVP vectors**, each asserted encrypting AND decrypting — **598
@@ -374,6 +389,24 @@ Related labs: [Simon Period](https://systemslibrarian.github.io/crypto-lab-simon
 for quantum queries, [Format Ward](https://systemslibrarian.github.io/crypto-lab-format-ward/)
 for small domains and [Hidden Bit](https://systemslibrarian.github.io/crypto-lab-hidden-bit/)
 for the lazy-oracle sampling pattern ported here.
+
+## Primary Sources
+
+- **One Round; Same Circuit Both Ways.** National Institute of Standards and
+  Technology, “Data Encryption Standard (DES),” Federal Information Processing
+  Standards Publication 46-3, 1999. [Official source (no DOI)](https://csrc.nist.gov/pubs/fips/46-3/final) — Audit the DES tables, key schedule and reversed-key decryption circuit. (Catalog CL18891; official record checked 2026-12-13.)
+- **2DES Meet-in-the-Middle; Challenge.** W. Diffie and M.E. Hellman, “Special
+  Feature Exhaustive Cryptanalysis of the NBS Data Encryption Standard,”
+  *Computer*, vol. 10, no. 6, 1977, pp. 74–84.
+  [doi:10.1109/c-m.1977.217750](https://doi.org/10.1109/c-m.1977.217750) — Follow the forward table, backward lookup and additional-pair sieve. (Catalog CL18214; Crossref checked 2026-12-13.)
+- **Sweet32.** Karthikeyan Bhargavan and Gaëtan Leurent, “On the Practical
+  (In-)Security of 64-bit Block Ciphers: Collision Attacks on HTTP over TLS and
+  OpenVPN,” IACR Cryptology ePrint Archive, Report 2016/798, 2016.
+  [Official source (no DOI)](https://eprint.iacr.org/2016/798) — Check the traffic, collision and known-plaintext conditions behind the recovery. (Catalog EP2016-0798; official record checked 2026-12-13.)
+- **How Many Rounds?** Michael Luby and Charles Rackoff, “How to Construct
+  Pseudorandom Permutations from Pseudorandom Functions,” *SIAM Journal on
+  Computing*, vol. 17, no. 2, 1988, pp. 373–386.
+  [doi:10.1137/0217022](https://doi.org/10.1137/0217022) — Compare the three-round PRP and four-round strong-PRP statements under independent pseudorandom round functions. (Catalog CL19015; Crossref checked 2026-12-13.)
 
 ## Performance
 
