@@ -13,7 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:a11y": "playwright test --project=a11y",
-    "test:claims": "playwright test --project=\"claims*\"",
+    "test:claims": "playwright test --project=claims",
     "test:e2e:all": "playwright test",
     "test:challenge-mutations": "node scripts/check-challenge-mutations.mjs",
     "vectors:build": "node scripts/build-vectors.mjs",
