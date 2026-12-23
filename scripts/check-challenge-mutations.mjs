@@ -15,42 +15,55 @@ const original = readFileSync(join(root, sourceFile), 'utf8');
 
 const pairOwner = 'requires both independent pair checks and rejects wrong keys';
 const schemaOwner = 'fails closed on wrong result and oracle schemas';
+const decisionOwner = 'as the Python kit does';
 const sampleOwner = 'refuses malformed platform samples before exposing an oracle';
-const budgetOwner = 'enforces DES-operation and public-call budgets';
-const searchOwner = 'accepts an independently searched lower-slice K1||K2';
+const budgetOwner = 'enforces the query and public-call budgets';
+const searchOwner = 'accepts an independently searched lower-slice key-number pair';
+const infoOwner = 'info() discloses only the slice size, the budget and the two known pairs';
+const freshOwner = 'draws fresh secret key bits, key numbers and plaintexts with crypto randomness';
+const secretOwner = 'games with the default platform differ, and their keys are not in the public 0101… slice';
+const explainOwner = 'explains each result in plain words';
 const owners = {
   'first-pair condition omitted': pairOwner,
   'second-pair condition omitted': pairOwner,
-  '15-byte recovery accepted': schemaOwner,
-  'seven-byte oracle key accepted': schemaOwner,
+  'three-number answer accepted': decisionOwner,
+  'key number 256 accepted': schemaOwner,
   'seven-byte oracle block accepted': schemaOwner,
+  'empty list of key numbers accepted': decisionOwner,
+  'out-of-range number inside a key list accepted': decisionOwner,
   'equal sampled keys accepted': sampleOwner,
   'repeated sampled plaintext accepted': sampleOwner,
-  '521st DES call accepted': budgetOwner,
+  '521st query accepted': budgetOwner,
   'third public info call accepted': budgetOwner,
+  'a list of key numbers charged as one query': budgetOwner,
+  'query cost ignores the length of the list': budgetOwner,
   'encrypt oracle decrypts instead': searchOwner,
   'decrypt oracle encrypts instead': searchOwner,
-  'returned key halves swapped by checker': searchOwner,
+  'returned key numbers swapped by checker': searchOwner,
+  'record counts calls instead of queries': searchOwner,
+  'info discloses the secret key base': infoOwner,
+  'public fixed key base': secretOwner,
+  'fixed first plaintext': freshOwner,
+  'fixed first key number': freshOwner,
+  'second-pair failure explained as a first-pair failure': explainOwner,
 };
 
 const mutations = [
   ['first-pair condition omitted', 'return firstMatch && secondMatch;', 'return (firstMatch || true) && secondMatch;'],
   ['second-pair condition omitted', 'return firstMatch && secondMatch;', 'return firstMatch && (secondMatch || true);'],
   [
-    '15-byte recovery accepted',
-    "return readBytes(raw, 'recover(oracle)', { exact: 16 });",
-    "return readBytes(raw, 'recover(oracle)', { min: 15, max: 16 });",
+    'three-number answer accepted',
+    'if (!Array.isArray(raw) || raw.length !== 2 || !isKeyNumber(raw[0]) || !isKeyNumber(raw[1])) {',
+    'if (!Array.isArray(raw) || raw.length < 2 || !isKeyNumber(raw[0]) || !isKeyNumber(raw[1])) {',
   ],
   [
-    'seven-byte oracle key accepted',
-    '    readBytes(raw[0], `${where} key`, { exact: 8 }),',
-    '    readBytes(raw[0], `${where} key`, { min: 7, max: 8 }),',
+    'key number 256 accepted',
+    "return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < CHALLENGE_KEY_COUNT;",
+    "return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= CHALLENGE_KEY_COUNT;",
   ],
-  [
-    'seven-byte oracle block accepted',
-    '    readBytes(raw[1], `${where} block`, { exact: 8 }),',
-    '    readBytes(raw[1], `${where} block`, { min: 7, max: 8 }),',
-  ],
+  ['seven-byte oracle block accepted', 'if (value.length !== 8) throw new TypeError(BLOCK_RULE(name));', 'if (value.length < 7) throw new TypeError(BLOCK_RULE(name));'],
+  ['empty list of key numbers accepted', '    if (keys.length === 0) throw new TypeError(EMPTY_KEY_LIST(name));\n', ''],
+  ['out-of-range number inside a key list accepted', 'if (!keys.every(isKeyNumber)) throw', 'if (!isKeyNumber(keys[0])) throw'],
   [
     'equal sampled keys accepted',
     'if (!validIndex(sample.k1Index) || !validIndex(sample.k2Index) || sample.k1Index === sample.k2Index) {',
@@ -58,26 +71,26 @@ const mutations = [
   ],
   [
     'repeated sampled plaintext accepted',
-    '    bytesEqual(sample.plaintexts[0], sample.plaintexts[1])',
-    '    false',
+    '    bytesEqual(sample.plaintexts[0], sample.plaintexts[1])\n  ) {',
+    '    false\n  ) {',
   ],
-  ['521st DES call accepted', 'export const CHALLENGE_OPERATION_BUDGET = 520;', 'export const CHALLENGE_OPERATION_BUDGET = 521;'],
+  ['521st query accepted', 'export const CHALLENGE_QUERY_BUDGET = 520;', 'export const CHALLENGE_QUERY_BUDGET = 521;'],
   ['third public info call accepted', 'export const CHALLENGE_PUBLIC_LIMIT = 2;', 'export const CHALLENGE_PUBLIC_LIMIT = 3;'],
+  ['a list of key numbers charged as one query', '    cost: queryCost,\n', ''],
+  ['query cost ignores the length of the list', 'return Math.max(1, raw[0].length);', 'return 1;'],
+  ['encrypt oracle decrypts instead', "encrypt: desOracle('encrypt', encryptBlock),", "encrypt: desOracle('encrypt', decryptBlock),"],
+  ['decrypt oracle encrypts instead', "decrypt: desOracle('decrypt', decryptBlock),", "decrypt: desOracle('decrypt', encryptBlock),"],
+  ['returned key numbers swapped by checker', 'const candidateK1 = keyFor(first);', 'const candidateK1 = keyFor(second);'],
   [
-    'encrypt oracle decrypts instead',
-    '          return encryptBlock(key, block);',
-    '          return decryptBlock(key, block);',
+    'record counts calls instead of queries',
+    'return log.filter(({ counted }) => counted).reduce((total, { input }) => total + queryCost(input), 0);',
+    'return log.filter(({ counted }) => counted).length;',
   ],
-  [
-    'decrypt oracle encrypts instead',
-    '          return decryptBlock(key, block);',
-    '          return encryptBlock(key, block);',
-  ],
-  [
-    'returned key halves swapped by checker',
-    '      const candidateK1 = answer.slice(0, 8);',
-    '      const candidateK1 = answer.slice(8, 16);',
-  ],
+  ['info discloses the secret key base', '          key_bits: CHALLENGE_KEY_BITS,\n', '          key_base: sample.base.slice(),\n          key_bits: CHALLENGE_KEY_BITS,\n'],
+  ['public fixed key base', '      base: freshBytes(8),', '      base: Uint8Array.of(1, 1, 1, 1, 1, 1, 1, 1),'],
+  ['fixed first plaintext', '    const first = freshBytes(8);', '    const first = new Uint8Array(8);'],
+  ['fixed first key number', '      k1Index: indices[0]!,', '      k1Index: 7,'],
+  ['second-pair failure explained as a first-pair failure', 'if (!secondMatch) return SECOND_PAIR_FAILS;', 'if (!secondMatch) return FIRST_PAIR_FAILS;'],
 ];
 
 function run(command, args) {

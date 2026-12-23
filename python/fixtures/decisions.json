@@ -1,0 +1,509 @@
+{
+ "about": "How the page (src/challenge/feistel-recovery.ts) and the Python kit (python/oracle.py) must decide what a program sends. Each 'wire' is the JSON text that the runner makes from a Python value, as on the page: bytes travel as {\"__bytes__\": hex}, tuples as lists, and 37.0 stays 37.0 in Python but is the number 37 in JavaScript. Both test suites read this file and expect the same decision and, for a refusal, the same words.",
+ "answers": [
+  {
+   "wire": "[37, 201]",
+   "accept": true
+  },
+  {
+   "wire": "[37.0, 201.0]",
+   "accept": true
+  },
+  {
+   "wire": "[0, 255]",
+   "accept": true
+  },
+  {
+   "wire": "[255, 0]",
+   "accept": true
+  },
+  {
+   "wire": "[true, 1]",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "[1, false]",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "[-1, 3]",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "[256, 3]",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "[1.5, 3]",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "[1, 2, 3]",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "[1]",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "[]",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "{\"__bytes__\": \"25c9\"}",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "{\"__bytes__\": \"2580010101010101c880010101010101\"}",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "\"37,201\"",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "{\"k1\": 37, \"k2\": 201}",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "[[37], [201]]",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "[null, 1]",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "37",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  },
+  {
+   "wire": "[\"37\", \"201\"]",
+   "accept": false,
+   "message": "recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to 255, for example return (17, 203)."
+  }
+ ],
+ "calls": [
+  {
+   "method": "encrypt",
+   "wire": "[5, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": true
+  },
+  {
+   "method": "encrypt",
+   "wire": "[5.0, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": true
+  },
+  {
+   "method": "encrypt",
+   "wire": "[[0, 1, 2], {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": true
+  },
+  {
+   "method": "encrypt",
+   "wire": "[[255, 255], {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": true
+  },
+  {
+   "method": "encrypt",
+   "wire": "[5, [1, 2, 3, 4, 5, 6, 7, 8]]",
+   "accept": true
+  },
+  {
+   "method": "encrypt",
+   "wire": "[5, [1.0, 2, 3, 4, 5, 6, 7, 8.0]]",
+   "accept": true
+  },
+  {
+   "method": "encrypt",
+   "wire": "[255, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": true
+  },
+  {
+   "method": "encrypt",
+   "wire": "[256, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[-1, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[true, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[2.5, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[{\"__bytes__\": \"2580010101010101\"}, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[\"5\", {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[null, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[[0, 256], {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[[0, true], {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[[0, [1]], {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[256, {\"__bytes__\": \"0123456789abcd\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[[], {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: the list of key numbers is empty."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[[], {\"__bytes__\": \"0123456789abcd\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: the list of key numbers is empty."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[5, {\"__bytes__\": \"0123456789abcd\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[5, {\"__bytes__\": \"0123456789abcdef00\"}]",
+   "accept": false,
+   "message": "oracle.encrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[5, [1, 2, 3, 4, 5, 6, 7]]",
+   "accept": false,
+   "message": "oracle.encrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[5, [1, 2, 3, 4, 5, 6, 7, 256]]",
+   "accept": false,
+   "message": "oracle.encrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[5, [1, 2, 3, 4, 5, 6, 7, true]]",
+   "accept": false,
+   "message": "oracle.encrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[5, [1, 2, 3, 4, 5, 6, 7, 1.5]]",
+   "accept": false,
+   "message": "oracle.encrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[5, \"abcdefgh\"]",
+   "accept": false,
+   "message": "oracle.encrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[5, null]",
+   "accept": false,
+   "message": "oracle.encrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[5]",
+   "accept": false,
+   "message": "oracle.encrypt takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.encrypt(5, block)."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[5, {\"__bytes__\": \"0123456789abcdef\"}, 1]",
+   "accept": false,
+   "message": "oracle.encrypt takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.encrypt(5, block)."
+  },
+  {
+   "method": "encrypt",
+   "wire": "{\"__bytes__\": \"0123456789abcdef\"}",
+   "accept": false,
+   "message": "oracle.encrypt takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.encrypt(5, block)."
+  },
+  {
+   "method": "encrypt",
+   "wire": "[]",
+   "accept": false,
+   "message": "oracle.encrypt takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.encrypt(5, block)."
+  },
+  {
+   "method": "encrypt",
+   "wire": "5",
+   "accept": false,
+   "message": "oracle.encrypt takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.encrypt(5, block)."
+  },
+  {
+   "method": "encrypt",
+   "wire": "{\"key\": 5, \"block\": {\"__bytes__\": \"0123456789abcdef\"}}",
+   "accept": false,
+   "message": "oracle.encrypt takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.encrypt(5, block)."
+  },
+  {
+   "method": "encrypt",
+   "wire": "null",
+   "accept": false,
+   "message": "oracle.encrypt takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.encrypt(5, block)."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[5, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": true
+  },
+  {
+   "method": "decrypt",
+   "wire": "[5.0, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": true
+  },
+  {
+   "method": "decrypt",
+   "wire": "[[0, 1, 2], {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": true
+  },
+  {
+   "method": "decrypt",
+   "wire": "[[255, 255], {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": true
+  },
+  {
+   "method": "decrypt",
+   "wire": "[5, [1, 2, 3, 4, 5, 6, 7, 8]]",
+   "accept": true
+  },
+  {
+   "method": "decrypt",
+   "wire": "[5, [1.0, 2, 3, 4, 5, 6, 7, 8.0]]",
+   "accept": true
+  },
+  {
+   "method": "decrypt",
+   "wire": "[255, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": true
+  },
+  {
+   "method": "decrypt",
+   "wire": "[256, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[-1, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[true, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[2.5, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[{\"__bytes__\": \"2580010101010101\"}, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[\"5\", {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[null, {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[[0, 256], {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[[0, true], {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[[0, [1]], {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[256, {\"__bytes__\": \"0123456789abcd\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: a key number is a whole number from 0 to 255. The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[[], {\"__bytes__\": \"0123456789abcdef\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: the list of key numbers is empty."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[[], {\"__bytes__\": \"0123456789abcd\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: the list of key numbers is empty."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[5, {\"__bytes__\": \"0123456789abcd\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[5, {\"__bytes__\": \"0123456789abcdef00\"}]",
+   "accept": false,
+   "message": "oracle.decrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[5, [1, 2, 3, 4, 5, 6, 7]]",
+   "accept": false,
+   "message": "oracle.decrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[5, [1, 2, 3, 4, 5, 6, 7, 256]]",
+   "accept": false,
+   "message": "oracle.decrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[5, [1, 2, 3, 4, 5, 6, 7, true]]",
+   "accept": false,
+   "message": "oracle.decrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[5, [1, 2, 3, 4, 5, 6, 7, 1.5]]",
+   "accept": false,
+   "message": "oracle.decrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[5, \"abcdefgh\"]",
+   "accept": false,
+   "message": "oracle.decrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[5, null]",
+   "accept": false,
+   "message": "oracle.decrypt: the block must be exactly 8 bytes."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[5]",
+   "accept": false,
+   "message": "oracle.decrypt takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.decrypt(5, block)."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[5, {\"__bytes__\": \"0123456789abcdef\"}, 1]",
+   "accept": false,
+   "message": "oracle.decrypt takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.decrypt(5, block)."
+  },
+  {
+   "method": "decrypt",
+   "wire": "{\"__bytes__\": \"0123456789abcdef\"}",
+   "accept": false,
+   "message": "oracle.decrypt takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.decrypt(5, block)."
+  },
+  {
+   "method": "decrypt",
+   "wire": "[]",
+   "accept": false,
+   "message": "oracle.decrypt takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.decrypt(5, block)."
+  },
+  {
+   "method": "decrypt",
+   "wire": "5",
+   "accept": false,
+   "message": "oracle.decrypt takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.decrypt(5, block)."
+  },
+  {
+   "method": "decrypt",
+   "wire": "{\"key\": 5, \"block\": {\"__bytes__\": \"0123456789abcdef\"}}",
+   "accept": false,
+   "message": "oracle.decrypt takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.decrypt(5, block)."
+  },
+  {
+   "method": "decrypt",
+   "wire": "null",
+   "accept": false,
+   "message": "oracle.decrypt takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.decrypt(5, block)."
+  }
+ ]
+}

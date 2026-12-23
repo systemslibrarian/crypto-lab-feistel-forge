@@ -2,10 +2,13 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const SOLUTION = readFileSync(new URL('../python/solutions/meet_in_the_middle.py', import.meta.url), 'utf8');
-const NEGATIVE = `def recover(oracle) -> bytes:
+const NEGATIVE = `def recover(oracle) -> tuple[int, int]:
     oracle.info()
-    return bytes(16)
+    return (0, 0)
 `;
+// The control: the solution with its key idea removed. The backward step encrypts
+// instead of decrypting, so the two searches never meet and no candidate is found.
+const CONTROL = SOLUTION.replace('oracle.decrypt(', 'oracle.encrypt(');
 
 async function enter(page: Page): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -50,7 +53,13 @@ test.describe('Python double-DES key-recovery Challenge', () => {
     await expect(page.locator('.challenge-level')).toHaveText('Beginner');
     await expect(page.locator('#challenge')).toHaveAttribute('data-language', 'python');
     await expect(page.locator('input[name="student-language"]')).toHaveCount(0);
-    await expect(page.locator('#student-code')).toHaveValue(/^def recover\(oracle\) -> bytes:/);
+    await expect(page.locator('#student-code')).toHaveValue(/^def recover\(oracle\) -> tuple\[int, int\]:/);
+    // The shared quick reference says that recover returns bytes; here it returns two key numbers.
+    await expect(page.locator('#student-python-reference')).toContainText('return (17, 203)');
+    await expect(page.locator('#student-python-reference')).not.toContainText('recover returns bytes');
+    await expect(page.locator('#student-python-reference')).not.toContainText('byte format on the card');
+    await expect(page.locator('#student-output')).toHaveAttribute('aria-label', 'Printed text of the last game');
+    await expect(page.locator('#student-output')).not.toHaveAttribute('aria-labelledby', /./);
     expect(
       await page.locator('[data-challenge-part]').evaluateAll((nodes) =>
         nodes.map((node) => (node as HTMLElement).dataset.challengePart),
@@ -61,13 +70,21 @@ test.describe('Python double-DES key-recovery Challenge', () => {
     expect(pyodideRequests).toEqual([]);
   });
 
-  test('the meet-in-the-middle program recovers every pair and the negative control never wins', async ({ page }) => {
+  test('the meet-in-the-middle program recovers every pair and the controls never win', async ({ page }) => {
     await enter(page);
+    // Theory: every game has exactly one key pair that explains both known pairs, and the
+    // solution finds it with 514 of the 520 queries, so it wins all 10.
     expect(await runBatch(page, SOLUTION, 10)).toBe(10);
+    await expect(page.locator('#student-trial')).toContainText('Your program used 514 of 520 queries.');
     const firstId = await page.locator('#student-state').getAttribute('data-run-id');
+    // Without the meeting step no candidate appears and the program returns (0, 0), which
+    // always loses because K1 and K2 are different keys.
+    expect(CONTROL).not.toBe(SOLUTION);
+    expect(await runBatch(page, CONTROL, 10)).toBe(0);
+    await expect(page.locator('#student-trial')).toContainText('do not turn the first known plaintext');
     expect(await runBatch(page, NEGATIVE, 10)).toBe(0);
     expect(await page.locator('#student-state').getAttribute('data-run-id')).not.toBe(firstId);
-    await expect(page.locator('#student-stat-explanation')).toContainText('fresh reduced-space 2DES trials');
+    await expect(page.locator('#student-stat-explanation')).toContainText('the share of fresh games');
   });
 
   test('edits retire results, no-op events preserve them, reruns are fresh and duplicates are ignored', async ({ page }) => {
@@ -94,14 +111,23 @@ test.describe('Python double-DES key-recovery Challenge', () => {
   test('wrong schemas, over-budget calls and student exceptions fail closed with their cause', async ({ page }) => {
     await enter(page);
     const sources: readonly [string, string][] = [
-      ['def recover(oracle) -> bytes:\n    return (bytes(8), bytes(8))\n', 'must return bytes'],
-      [`def recover(oracle) -> bytes:
-    argument = (bytes(8), bytes(8))
-    for _ in range(521):
-        oracle.encrypt(argument)
-    return bytes(16)
-`, 'Over budget'],
-      ["def recover(oracle) -> bytes:\n    raise ValueError('student boom')\n", 'student boom'],
+      ['def recover(oracle) -> tuple[int, int]:\n    return bytes(16)\n', 'must return two key numbers (k1, k2)'],
+      ['def recover(oracle) -> tuple[int, int]:\n    oracle.encrypt(bytes(8), bytes(8))\n    return (0, 1)\n', 'you send key numbers, not key bytes'],
+      ['def recover(oracle) -> tuple[int, int]:\n    oracle.decrypt(5, bytes(7))\n    return (0, 1)\n', 'the block must be exactly 8 bytes'],
+      [`def recover(oracle) -> tuple[int, int]:
+    every = list(range(256))
+    for _ in range(3):
+        oracle.encrypt(every, bytes(8))
+    return (0, 1)
+`, 'Over budget: this game allows 520 queries in total'],
+      [`def recover(oracle) -> tuple[int, int]:
+    try:
+        oracle.encrypt(300, bytes(8))
+    except Exception:
+        pass
+    return (0, 1)
+`, 'a key number is a whole number from 0 to 255'],
+      ["def recover(oracle) -> tuple[int, int]:\n    raise ValueError('student boom')\n", 'student boom'],
     ];
     for (const [source, message] of sources) {
       await page.locator('#student-code').fill(source);
@@ -112,9 +138,23 @@ test.describe('Python double-DES key-recovery Challenge', () => {
     }
   });
 
+  test('lists, tuples and whole floats are read as in the kit', async ({ page }) => {
+    await enter(page);
+    // As in python/fixtures/decisions.json: (k, block), k as a list, 3.0 as 3, and a list as the answer.
+    const source = `def recover(oracle) -> tuple[int, int]:
+    first = oracle.info()["pairs"][0]
+    one = oracle.encrypt((5, first["plaintext"]))
+    many = oracle.encrypt([5.0, 6], list(first["plaintext"]))
+    assert many[0] == one and len(many) == 2
+    return [0, 1.0]
+`;
+    expect(await runBatch(page, source, 10)).toBe(0);
+    await expect(page.locator('#student-trial')).toContainText('Wrong key numbers');
+  });
+
   test('timeout terminates the worker and a later run starts clean', async ({ page }) => {
     await enter(page);
-    await page.locator('#student-code').fill('def recover(oracle) -> bytes:\n    while True:\n        pass\n');
+    await page.locator('#student-code').fill('def recover(oracle) -> tuple[int, int]:\n    while True:\n        pass\n');
     await page.locator('#student-run').click();
     await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
     await expect(page.locator('#student-state')).toContainText('time limit');

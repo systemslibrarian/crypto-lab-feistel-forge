@@ -6,10 +6,10 @@ leaking a session cookie out of CBC.
 
 **No key length repairs a block size.**
 
-The final **Challenge** lets students write `recover(oracle) -> bytes` in
-Python, meet two reduced DES key searches in the middle and measure whether the
-returned ordered key pair reproduces two fresh known pairs. A dependency-free
-take-home kit mirrors the browser game.
+The final **Challenge** lets students write `recover(oracle) -> tuple[int, int]`
+in Python: a meet-in-the-middle attack that finds both keys of double DES on
+256 candidate keys per side, with at most 520 DES queries, and the page measures
+how often it works. A dependency-free take-home kit plays the same game.
 
 **Live demo:** <https://systemslibrarian.github.io/crypto-lab-feistel-forge/>
 
@@ -147,9 +147,33 @@ unfortunately, still only 64 bits."
    independent random functions or the existing DES primitive, inspect every
    byte of a D3 transcript, and expose the shared-function construction with
    the swap test. Zero measured advantage is explicitly not a PRP certificate.
-8. **Challenge** — write a Python meet-in-the-middle attack against two fresh
-   public eight-bit DES key slices. Return exactly `K1||K2`; the checker
-   re-encrypts both known pairs and reports the DES operations actually used.
+8. **Challenge** — write a Python meet-in-the-middle attack on double DES.
+   See [Challenge: recover both double-DES keys](#challenge-recover-both-double-des-keys).
+
+### Challenge: recover both double-DES keys
+
+Your program receives an `oracle` and returns two key numbers `(k1, k2)`.
+
+- **The game.** Each game draws two different secret keys K1 and K2 and two
+  different known plaintexts, encrypted twice with this lab's DES:
+  C = E(K2, E(K1, P)). The candidate keys differ only in 8 key bits, so each
+  key is one of 256, numbered 0 to 255. The other 48 key bits are drawn fresh
+  and kept secret in every game. With them public, a program could run its own
+  DES and try all 65,536 key pairs without a single query; secret, they leave
+  the oracle as the only way to run DES under a candidate key.
+- **The oracle.** `info()` gives the two known pairs (free, at most 2 times).
+  `encrypt(k, block)` and `decrypt(k, block)` run DES under key number `k`, or
+  under each number in a list. Each key number is one query; a game has 520.
+- **The win rule.** K1 and K2 of the returned numbers must turn both known
+  plaintexts into their ciphertexts. A wrong call, a wrong return type, more
+  than 520 queries, a third `info()`, an exception or more than 4 seconds ends
+  the game as an error, never as a win.
+- **Predicted results.** The worked meet-in-the-middle solution wins every game
+  with 514 queries (256 forward, 256 backward, 2 for the second pair). The same
+  program with the backward decryption replaced by an encryption never wins,
+  and a random guess wins about 1 game in 65,000.
+- **The kit.** `python/` plays the same game with the same rules and words;
+  `python/fixtures/decisions.json` lists what both accept and refuse.
 
 ### Failure codes
 
@@ -303,10 +327,10 @@ npm run test:claims
 npm run test:challenge-mutations
 ```
 
-The `python/` practice kit has no third-party dependencies. From that
-directory, run `python run_game.py --trials 10 --solution
-solutions/meet_in_the_middle.py`, or replace the solution path with
-`starters/recover.py` while developing your own attack.
+The `python/` practice kit needs Python 3.10 or newer and nothing else. From
+that directory, run `python run_game.py starters/recover.py` while you write your
+own attack, or `python run_game.py solutions/meet_in_the_middle.py --trials 20`
+for the worked solution.
 
 `src/des/vectors.ts` is generated. `npm run vectors:build` re-downloads
 `KAT_TDES.zip` from NIST, refuses to write anything unless its SHA-256 matches
@@ -319,9 +343,11 @@ suites touches the network.
 
 ## Build & Verify
 
-**191 unit tests** across 11 files (`npm test`) and **5 native-Python kit
-tests**, plus **4 production accessibility configurations** and **192
-cross-browser claim, Challenge and Further-reading checks**.
+**289 unit tests** across 12 files (`npm test`, which also runs the **19
+Python kit tests** when Python 3.10 or newer is installed), plus **4 production
+accessibility configurations** and **196 cross-browser claim, Challenge and
+Further-reading checks**. `npm run test:challenge-mutations` makes 22 deliberate
+mistakes in the Challenge game and checks that a named test catches each one.
 
 The known-answer gate is the load-bearing part. `src/des/vectors.ts` carries
 **299 CAVP vectors**, each asserted encrypting AND decrypting — **598

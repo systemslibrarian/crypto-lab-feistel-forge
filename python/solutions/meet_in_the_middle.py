@@ -1,43 +1,22 @@
-def _fix_odd_parity(key: bytes) -> bytes:
-    output = bytearray(key)
-    for index, value in enumerate(output):
-        data = value & 0xFE
-        output[index] = data | (0 if data.bit_count() % 2 else 1)
-    return bytes(output)
-
-
-def _key_from_index(index: int, bits: int, base: bytes) -> bytes:
-    output = bytearray(base)
-    for position in range(bits):
-        bit = (index >> (bits - 1 - position)) & 1
-        byte = position // 7
-        mask = 1 << (7 - position % 7)
-        if bit:
-            output[byte] |= mask
-        else:
-            output[byte] &= ~mask
-    return _fix_odd_parity(bytes(output))
-
-
-def recover(oracle) -> bytes:
+def recover(oracle) -> tuple[int, int]:
     public = oracle.info()
-    bits = public["key_bits"]
-    count = public["key_count"]
-    base = bytes(public["key_base"])
+    numbers = list(range(public["key_count"]))  # every candidate key number: 0 to 255
     first, second = public["pairs"]
 
-    table: dict[bytes, list[bytes]] = {}
-    for index in range(count):
-        key = _key_from_index(index, bits, base)
-        middle = bytes(oracle.encrypt((key, bytes(first["plaintext"]))))
-        table.setdefault(middle, []).append(key)
+    # Step 1, forward: encrypt the first plaintext under every candidate first key.
+    # One list call costs 256 queries. Remember which key number gave each middle value.
+    table = {}
+    for k1, middle in zip(numbers, oracle.encrypt(numbers, first["plaintext"])):
+        table.setdefault(middle, []).append(k1)
 
-    for index in range(count):
-        key_two = _key_from_index(index, bits, base)
-        middle = bytes(oracle.decrypt((key_two, bytes(first["ciphertext"]))))
-        for key_one in table.get(middle, []):
-            inner = bytes(oracle.encrypt((key_one, bytes(second["plaintext"]))))
-            candidate = bytes(oracle.encrypt((key_two, inner)))
-            if candidate == bytes(second["ciphertext"]):
-                return key_one + key_two
-    raise RuntimeError("the declared two-pair survivor was not found")
+    # Step 2, backward: decrypt the first ciphertext under every candidate second key
+    # (256 queries). The right pair meets in the middle: E(K1, P) == D(K2, C).
+    for k2, middle in zip(numbers, oracle.decrypt(numbers, first["ciphertext"])):
+        for k1 in table.get(middle, []):
+            # Step 3: a meeting can happen by chance, so check it on the second pair (2 queries).
+            inner = oracle.encrypt(k1, second["plaintext"])
+            if oracle.encrypt(k2, inner) == second["ciphertext"]:
+                return (k1, k2)
+
+    # Not reached: every game has exactly one pair that explains both known pairs.
+    return (0, 0)

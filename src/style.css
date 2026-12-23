@@ -1000,6 +1000,11 @@ body {
   align-items: center;
   min-height: 24px;
 }
+/* Code in the worked solution and in the game record keeps the size of its box,
+ * and `->`, `<=` and `==` stay the characters a student types. */
+#challenge pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+#challenge .student-query code { padding: 0; border: 0; background: none; border-radius: 0; }
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
 
 /* ── Motion ──────────────────────────────────────────────────────────────── */
 

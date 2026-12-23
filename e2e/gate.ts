@@ -1051,7 +1051,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#student-step').click();
   await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 240_000 });
   await scanAt('Challenge: a completed rejected recovery with measured results');
-  await page.locator('#student-code').fill("def recover(oracle) -> bytes:\n    raise ValueError('accessibility error state')\n");
+  await page.locator('#student-code').fill("def recover(oracle) -> tuple[int, int]:\n    raise ValueError('accessibility error state')\n");
   await page.locator('#student-step').click();
   await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 240_000 });
   await scanAt('Challenge: a student exception with the fail-closed error status');

@@ -1,14 +1,28 @@
-"""Dependency-free local oracle for Feistel Forge's 2DES recovery game."""
+"""The Feistel Forge Challenge on your own computer: double DES with key numbers.
+
+This file is the game. Your program never sees it: run_game.py runs your program
+in a separate Python process and passes only the oracle's answers to it, as the
+page does. The DES below is written from FIPS 46-3 for this classroom game only.
+
+Each game draws, with the secrets module:
+- 48 secret key bits that every candidate key shares (the "key base"),
+- two different key numbers k1 and k2 from 0 to 255,
+- two different 8-byte plaintexts.
+Key number i is the DES key whose eight free bits hold i and whose other bits come
+from the secret key base (key_from_index). The known pairs are encrypted twice:
+C = E(K2, E(K1, P)).
+"""
 
 from __future__ import annotations
 
 import secrets
+from dataclasses import dataclass, field
 
 KEY_BITS = 8
 KEY_COUNT = 1 << KEY_BITS
-OPERATION_BUDGET = 520
+QUERY_BUDGET = 520
 PUBLIC_LIMIT = 2
-PUBLIC_BASE = bytes.fromhex("0101010101010101")
+EXERCISES = ("double-des-recovery",)
 
 IP = (58, 50, 42, 34, 26, 18, 10, 2, 60, 52, 44, 36, 28, 20, 12, 4, 62, 54, 46, 38, 30, 22, 14, 6, 64, 56, 48, 40, 32, 24, 16, 8, 57, 49, 41, 33, 25, 17, 9, 1, 59, 51, 43, 35, 27, 19, 11, 3, 61, 53, 45, 37, 29, 21, 13, 5, 63, 55, 47, 39, 31, 23, 15, 7)
 FP = (40, 8, 48, 16, 56, 24, 64, 32, 39, 7, 47, 15, 55, 23, 63, 31, 38, 6, 46, 14, 54, 22, 62, 30, 37, 5, 45, 13, 53, 21, 61, 29, 36, 4, 44, 12, 52, 20, 60, 28, 35, 3, 43, 11, 51, 19, 59, 27, 34, 2, 42, 10, 50, 18, 58, 26, 33, 1, 41, 9, 49, 17, 57, 25)
@@ -84,7 +98,8 @@ def fix_odd_parity(key: bytes) -> bytes:
     return bytes(output)
 
 
-def key_from_index(index: int, bits: int = KEY_BITS, base: bytes = PUBLIC_BASE) -> bytes:
+def key_from_index(index: int, bits: int, base: bytes) -> bytes:
+    """The lab's keyFromIndex: put `bits` bits of index into the key's free bits, then fix the parity."""
     if type(index) is not int or not 0 <= index < 1 << bits or not 1 <= bits <= 56:
         raise ValueError("key index is outside the declared reduced space")
     output = bytearray(base)
@@ -96,96 +111,247 @@ def key_from_index(index: int, bits: int = KEY_BITS, base: bytes = PUBLIC_BASE) 
     return fix_odd_parity(bytes(output))
 
 
-def _read_call(argument: tuple[bytes, bytes], name: str) -> tuple[bytes, bytes]:
-    if type(argument) is not tuple or len(argument) != 2:
-        raise TypeError(f"{name} expects (key, block)")
-    key, block = argument
-    if type(key) is not bytes or len(key) != 8 or type(block) is not bytes or len(block) != 8:
-        raise TypeError(f"{name} key and block must each be exactly eight bytes")
-    return key, block
+# ─── what a program may send: the page's rules, words and order ──────────────
+# src/challenge/feistel-recovery.ts makes the same checks; both test suites read
+# fixtures/decisions.json. Values arrive as the page receives them: bytes, list,
+# dict, str, int, float, bool or None (tuples arrive as lists).
+
+ANSWER_RULE = (
+    f"recover(oracle) must return two key numbers (k1, k2), each a whole number from 0 to {KEY_COUNT - 1}, "
+    "for example return (17, 203)."
+)
 
 
-def _survivors(base: bytes, pairs: tuple[tuple[bytes, bytes], tuple[bytes, bytes]]) -> list[tuple[bytes, bytes]]:
-    table: dict[bytes, list[bytes]] = {}
+def call_shape(name: str) -> str:
+    return f"oracle.{name} takes a key number (or a list of key numbers) and an 8-byte block, for example oracle.{name}(5, block)."
+
+
+def key_number_rule(name: str) -> str:
+    return (
+        f"oracle.{name}: a key number is a whole number from 0 to {KEY_COUNT - 1}. "
+        "The 8-byte keys are secret in this game, so you send key numbers, not key bytes."
+    )
+
+
+def empty_key_list(name: str) -> str:
+    return f"oracle.{name}: the list of key numbers is empty."
+
+
+def block_rule(name: str) -> str:
+    return f"oracle.{name}: the block must be exactly 8 bytes."
+
+
+class GameError(Exception):
+    """A broken rule. The game ends as an error, never as a win or a loss."""
+
+
+def _whole(value, low: int, high: int) -> bool:
+    """A whole number as the page sees it: 3 and 3.0 are the same number; True and False are not numbers."""
+    if type(value) is int:
+        return low <= value <= high
+    if type(value) is float:
+        return value.is_integer() and low <= value <= high
+    return False
+
+
+def _is_key_number(value) -> bool:
+    return _whole(value, 0, KEY_COUNT - 1)
+
+
+def query_cost(argument) -> int:
+    """How many queries one call costs: one for each key number. It is charged before the call is checked."""
+    if type(argument) is list and len(argument) == 2 and type(argument[0]) is list:
+        return max(1, len(argument[0]))
+    return 1
+
+
+def _read_block(value, name: str) -> bytes:
+    if type(value) is bytes:
+        if len(value) != 8:
+            raise GameError(block_rule(name))
+        return value
+    if type(value) is list and len(value) == 8 and all(_whole(item, 0, 255) for item in value):
+        return bytes(int(item) for item in value)
+    raise GameError(block_rule(name))
+
+
+def read_call(argument, name: str):
+    """Return (key numbers, block): one int, or a list of ints."""
+    if type(argument) is not list or len(argument) != 2:
+        raise GameError(call_shape(name))
+    keys, block = argument
+    if type(keys) is list:
+        if not keys:
+            raise GameError(empty_key_list(name))
+        if not all(_is_key_number(key) for key in keys):
+            raise GameError(key_number_rule(name))
+        numbers = [int(key) for key in keys]
+    else:
+        if not _is_key_number(keys):
+            raise GameError(key_number_rule(name))
+        numbers = int(keys)
+    return numbers, _read_block(block, name)
+
+
+def read_answer(answer) -> tuple[int, int]:
+    if type(answer) is not list or len(answer) != 2 or not all(_is_key_number(value) for value in answer):
+        raise GameError(ANSWER_RULE)
+    return int(answer[0]), int(answer[1])
+
+
+# ─── judging ────────────────────────────────────────────────────────────────
+
+WIN_TITLE = "Both keys recovered"
+LOSS_TITLE = "Wrong key numbers"
+FIRST_PAIR_FAILS = "These two key numbers do not turn the first known plaintext into the first known ciphertext."
+SECOND_PAIR_FAILS = (
+    "These two key numbers match the first known pair but not the second. "
+    "Check every candidate on the second pair before you return it."
+)
+
+
+def win_detail(queries: int) -> str:
+    return (
+        "Your two key numbers turn both known plaintexts into their ciphertexts. "
+        f"Your program used {queries} of {QUERY_BUDGET} queries."
+    )
+
+
+def explain_result(first_match: bool, second_match: bool, queries: int) -> str:
+    if not first_match:
+        return FIRST_PAIR_FAILS
+    if not second_match:
+        return SECOND_PAIR_FAILS
+    return win_detail(queries)
+
+
+def _survivors(base: bytes, pairs) -> list[tuple[int, int]]:
+    """Every key-number pair in the slice that explains both known pairs."""
+    table: dict[bytes, list[int]] = {}
     for index in range(KEY_COUNT):
-        key = key_from_index(index, KEY_BITS, base)
-        table.setdefault(des_block(key, pairs[0][0]), []).append(key)
-    survivors: list[tuple[bytes, bytes]] = []
-    for index in range(KEY_COUNT):
-        key_two = key_from_index(index, KEY_BITS, base)
-        for key_one in table.get(des_block(key_two, pairs[0][1], decrypt=True), []):
-            if double_des(key_one, key_two, pairs[1][0]) == pairs[1][1]:
-                survivors.append((key_one, key_two))
+        table.setdefault(des_block(key_from_index(index, KEY_BITS, base), pairs[0][0]), []).append(index)
+    survivors = []
+    for second in range(KEY_COUNT):
+        key_two = key_from_index(second, KEY_BITS, base)
+        for first in table.get(des_block(key_two, pairs[0][1], decrypt=True), []):
+            if double_des(key_from_index(first, KEY_BITS, base), key_two, pairs[1][0]) == pairs[1][1]:
+                survivors.append((first, second))
     return survivors
 
 
-class FeistelRecoveryOracle:
+@dataclass(frozen=True)
+class Outcome:
+    won: bool
+    title: str
+    detail: str
+    record: dict = field(default_factory=dict)
+
+
+class FeistelRecoveryGame:
+    """One game. The public methods are the oracle: info, encrypt and decrypt."""
+
     def __init__(self, fixture: dict | None = None) -> None:
         self._public_calls = 0
-        self._operations = 0
+        self._queries = 0
+        self._over = False
         if fixture is not None:
             self._base = bytes.fromhex(fixture["base"])
-            self._k1 = key_from_index(fixture["k1_index"], fixture["key_bits"], self._base)
-            self._k2 = key_from_index(fixture["k2_index"], fixture["key_bits"], self._base)
+            self._k1_index, self._k2_index = fixture["k1_index"], fixture["k2_index"]
             plaintexts = tuple(bytes.fromhex(pair["plaintext"]) for pair in fixture["pairs"])
         else:
-            self._base = PUBLIC_BASE
+            self._base = secrets.token_bytes(8)
             while True:
                 first, second = secrets.randbelow(KEY_COUNT), secrets.randbelow(KEY_COUNT)
-                if first != second:
+                plaintexts = (secrets.token_bytes(8), secrets.token_bytes(8))
+                if first != second and plaintexts[0] != plaintexts[1]:
                     break
-            self._k1 = key_from_index(first)
-            self._k2 = key_from_index(second)
-            plaintexts = (secrets.token_bytes(8), secrets.token_bytes(8))
-            while plaintexts[0] == plaintexts[1]:
-                plaintexts = (plaintexts[0], secrets.token_bytes(8))
-        self._pairs = (
-            (plaintexts[0], double_des(self._k1, self._k2, plaintexts[0])),
-            (plaintexts[1], double_des(self._k1, self._k2, plaintexts[1])),
-        )
-        survivors = _survivors(self._base, self._pairs)
-        if survivors != [(self._k1, self._k2)]:
-            raise RuntimeError("generated trial does not have one unique two-pair survivor")
+            self._k1_index, self._k2_index = first, second
+        if self._k1_index == self._k2_index or plaintexts[0] == plaintexts[1] or len(self._base) != 8:
+            raise ValueError("a game needs two different key numbers, two different plaintexts and an 8-byte key base")
+        k1 = self._key(self._k1_index)
+        k2 = self._key(self._k2_index)
+        self._pairs = tuple((plaintext, double_des(k1, k2, plaintext)) for plaintext in plaintexts)
+        if _survivors(self._base, self._pairs) != [(self._k1_index, self._k2_index)]:
+            raise RuntimeError("generated game does not have one unique two-pair survivor")
 
-    def info(self) -> dict:
+    def _key(self, index: int) -> bytes:
+        return key_from_index(index, KEY_BITS, self._base)
+
+    def _open(self) -> None:
+        if self._over:
+            raise GameError("This game has ended. Start a fresh game.")
+
+    def _fail(self, error: Exception):
+        self._over = True
+        raise error
+
+    def info(self, argument=None) -> dict:
+        """The public facts: the slice size, the budget and both known pairs. It is free, at most twice."""
+        self._open()
         self._public_calls += 1
         if self._public_calls > PUBLIC_LIMIT:
-            raise RuntimeError(f"Over public-call limit: info may be called {PUBLIC_LIMIT} times")
+            self._fail(GameError(f"This game allows at most {PUBLIC_LIMIT} calls to its public helper oracles."))
         return {
             "key_bits": KEY_BITS,
             "key_count": KEY_COUNT,
-            "key_base": self._base,
-            "operation_budget": OPERATION_BUDGET,
-            "pairs": tuple(
-                {"plaintext": plaintext, "ciphertext": ciphertext}
-                for plaintext, ciphertext in self._pairs
-            ),
+            "query_budget": QUERY_BUDGET,
+            "pairs": [{"plaintext": plaintext, "ciphertext": ciphertext} for plaintext, ciphertext in self._pairs],
         }
 
-    def _count(self) -> None:
-        self._operations += 1
-        if self._operations > OPERATION_BUDGET:
-            raise RuntimeError(f"Over budget: this game allows {OPERATION_BUDGET} DES operations")
+    def _des(self, name: str, argument, decrypt: bool):
+        self._open()
+        cost = query_cost(argument)
+        self._queries += cost
+        if self._queries > QUERY_BUDGET:
+            self._fail(GameError(
+                f"Over budget: this game allows {QUERY_BUDGET} queries in total, and this call to oracle.{name} "
+                f"with {cost} {'input' if cost == 1 else 'inputs'} brings your total to {self._queries}. "
+                "The game ends as an error, never a win."
+            ))
+        try:
+            keys, block = read_call(argument, name)
+        except GameError as error:
+            self._fail(error)
+        if type(keys) is int:
+            return des_block(self._key(keys), block, decrypt=decrypt)
+        return [des_block(self._key(key), block, decrypt=decrypt) for key in keys]
 
-    def encrypt(self, argument: tuple[bytes, bytes]) -> bytes:
-        self._count()
-        key, block = _read_call(argument, "encrypt")
-        return des_block(key, block)
+    def encrypt(self, argument) -> bytes | list[bytes]:
+        """oracle.encrypt(k, block): DES-encrypt block under key number k (or a list of key numbers). One query per key number."""
+        return self._des("encrypt", argument, decrypt=False)
 
-    def decrypt(self, argument: tuple[bytes, bytes]) -> bytes:
-        self._count()
-        key, block = _read_call(argument, "decrypt")
-        return des_block(key, block, decrypt=True)
+    def decrypt(self, argument) -> bytes | list[bytes]:
+        """oracle.decrypt(k, block): DES-decrypt block under key number k (or a list of key numbers). One query per key number."""
+        return self._des("decrypt", argument, decrypt=True)
 
-    def judge(self, answer: bytes) -> tuple[bool, dict]:
-        if type(answer) is not bytes or len(answer) != 16:
-            raise TypeError("recover must return exactly 16 bytes containing K1||K2")
-        key_one, key_two = answer[:8], answer[8:]
-        first = double_des(key_one, key_two, self._pairs[0][0]) == self._pairs[0][1]
-        second = double_des(key_one, key_two, self._pairs[1][0]) == self._pairs[1][1]
-        return first and second, {
-            "pair_one_match": first,
-            "pair_two_match": second,
-            "des_operations": self._operations,
-            "operation_budget": OPERATION_BUDGET,
-        }
+    def finish(self, answer) -> Outcome:
+        """Judge the answer (k1, k2). Not part of the oracle: run_game.py calls it."""
+        self._open()
+        try:
+            first, second = read_answer(answer)
+        except GameError as error:
+            self._fail(error)
+        self._over = True
+        key_one, key_two = self._key(first), self._key(second)
+        first_match = double_des(key_one, key_two, self._pairs[0][0]) == self._pairs[0][1]
+        second_match = double_des(key_one, key_two, self._pairs[1][0]) == self._pairs[1][1]
+        won = first_match and second_match
+        return Outcome(
+            won=won,
+            title=WIN_TITLE if won else LOSS_TITLE,
+            detail=explain_result(first_match, second_match, self._queries),
+            record={
+                "returned_key_numbers": [first, second],
+                "pair_one_match": first_match,
+                "pair_two_match": second_match,
+                "key_bits_per_side": KEY_BITS,
+                "queries_used": self._queries,
+                "query_budget": QUERY_BUDGET,
+            },
+        )
+
+
+def create_game(exercise: str = EXERCISES[0]) -> FeistelRecoveryGame:
+    if exercise not in EXERCISES:
+        raise ValueError(f"unknown exercise {exercise!r}; this kit has {', '.join(EXERCISES)}")
+    return FeistelRecoveryGame()
