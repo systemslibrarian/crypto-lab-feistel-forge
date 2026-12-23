@@ -1,0 +1,7 @@
+[
+  { "id": "nonce-collision", "title": "Nonce Collision" },
+  { "id": "collision-vault", "title": "Collision Vault" },
+  { "id": "biham-lens", "title": "Biham Lens" },
+  { "id": "iron-serpent", "title": "Iron Serpent" },
+  { "id": "aes-modes", "title": "AES Modes" }
+]

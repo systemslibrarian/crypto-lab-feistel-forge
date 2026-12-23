@@ -317,19 +317,9 @@ suites touches the network.
 
 ---
 
-## Related Demos
-
-- [Nonce Collision](https://systemslibrarian.github.io/crypto-lab-nonce-collision/) — the same birthday bound, in the nonce space instead of the block space
-- [Collision Vault](https://systemslibrarian.github.io/crypto-lab-collision-vault/) — the same bound again, on hash outputs, with real published collisions
-- [Biham Lens](https://systemslibrarian.github.io/crypto-lab-biham-lens/) — differential cryptanalysis, the technique that broke reduced-round DES
-- [Iron Serpent](https://systemslibrarian.github.io/crypto-lab-iron-serpent/) — the SPN construction Feistel is the alternative to
-- [AES Modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/) — what a 128-bit block does to the same modes
-
----
-
 ## Build & Verify
 
-**189 unit tests** across 11 files (`npm test`) and **5 native-Python kit
+**191 unit tests** across 11 files (`npm test`) and **5 native-Python kit
 tests**, plus **4 production accessibility configurations** and **192
 cross-browser claim, Challenge and Further-reading checks**.
 
@@ -390,23 +380,34 @@ for quantum queries, [Format Ward](https://systemslibrarian.github.io/crypto-lab
 for small domains and [Hidden Bit](https://systemslibrarian.github.io/crypto-lab-hidden-bit/)
 for the lazy-oracle sampling pattern ported here.
 
-## Primary Sources
+## Further Reading
 
-- **One Round; Same Circuit Both Ways.** National Institute of Standards and
-  Technology, “Data Encryption Standard (DES),” Federal Information Processing
-  Standards Publication 46-3, 1999. [Official source (no DOI)](https://csrc.nist.gov/pubs/fips/46-3/final) — Audit the DES tables, key schedule and reversed-key decryption circuit. (Catalog CL18891; official record checked 2026-12-13.)
-- **2DES Meet-in-the-Middle; Challenge.** W. Diffie and M.E. Hellman, “Special
-  Feature Exhaustive Cryptanalysis of the NBS Data Encryption Standard,”
-  *Computer*, vol. 10, no. 6, 1977, pp. 74–84.
-  [doi:10.1109/c-m.1977.217750](https://doi.org/10.1109/c-m.1977.217750) — Follow the forward table, backward lookup and additional-pair sieve. (Catalog CL18214; Crossref checked 2026-12-13.)
-- **Sweet32.** Karthikeyan Bhargavan and Gaëtan Leurent, “On the Practical
-  (In-)Security of 64-bit Block Ciphers: Collision Attacks on HTTP over TLS and
-  OpenVPN,” IACR Cryptology ePrint Archive, Report 2016/798, 2016.
-  [Official source (no DOI)](https://eprint.iacr.org/2016/798) — Check the traffic, collision and known-plaintext conditions behind the recovery. (Catalog EP2016-0798; official record checked 2026-12-13.)
-- **How Many Rounds?** Michael Luby and Charles Rackoff, “How to Construct
-  Pseudorandom Permutations from Pseudorandom Functions,” *SIAM Journal on
-  Computing*, vol. 17, no. 2, 1988, pp. 373–386.
-  [doi:10.1137/0217022](https://doi.org/10.1137/0217022) — Compare the three-round PRP and four-round strong-PRP statements under independent pseudorandom round functions. (Catalog CL19015; Crossref checked 2026-12-13.)
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **One Round, Same Circuit Both Ways.** National Institute of Standards and Technology, “Data Encryption Standard (DES),” Federal Information Processing Standards Publication 46-3, 1999. [Official source (no DOI)](https://csrc.nist.gov/pubs/fips/46-3/final). One Round: Use the standard’s initial permutation, round, key-schedule and final-permutation tables to audit the stepped DES trace. Same Circuit Both Ways: The encryption and decryption definitions show the same Feistel circuit consuming the round keys in opposite order.
+- **Same Circuit Both Ways.** Judy H. Moore and Gustavus J. Simmons, “Cycle Structure of the DES with Weak and Semi-Weak Keys,” Advances in Cryptology — CRYPTO ’86, 1987, pp. 9–32. [doi:10.1007/3-540-47721-7_2](https://doi.org/10.1007/3-540-47721-7_2). Same Circuit Both Ways: A study of the cycle structure of DES under its weak and semi-weak keys, the keys this exhibit refuses by default and then runs: under a weak key encrypting twice returns the plaintext, and a semi-weak key undoes its partner key’s encryption.
+- **Complementation.** Charles Bouillaguet, Orr Dunkelman, Gaëtan Leurent and Pierre-Alain Fouque, “Another Look at Complementation Properties,” Fast Software Encryption — FSE 2010, 2010, pp. 347–364. [doi:10.1007/978-3-642-13858-4_20](https://doi.org/10.1007/978-3-642-13858-4_20). Complementation: A later look at complementation properties, the kind of symmetry this exhibit measures in DES: complement the key and the plaintext and the ciphertext comes out complemented, which here takes one bit off a chosen-plaintext key search.
+- **2DES Meet-in-the-Middle, Challenge.** W. Diffie and M.E. Hellman, “Special Feature Exhaustive Cryptanalysis of the NBS Data Encryption Standard,” Computer, vol. 10, no. 6, 1977, pp. 74–84. [doi:10.1109/c-m.1977.217750](https://doi.org/10.1109/c-m.1977.217750). 2DES Meet-in-the-Middle: The double-encryption discussion gives the meet-in-the-middle work estimate and explains why additional known pairs sieve false candidates. Challenge: The reduced-keyspace exercise implements the paper’s forward table and backward lookup, then checks a second known pair.
+- **2DES Meet-in-the-Middle, Challenge.** Paul C. van Oorschot and Michael J. Wiener, “Improving Implementable Meet-in-the-Middle Attacks by Orders of Magnitude,” Advances in Cryptology — CRYPTO ’96, 1996, pp. 229–236. [doi:10.1007/3-540-68697-5_18](https://doi.org/10.1007/3-540-68697-5_18). 2DES Meet-in-the-Middle: Later work that makes meet-in-the-middle attacks cheaper to carry out in practice, by orders of magnitude as its title says; read it after the full-width figures this exhibit projects from your own run. Challenge: Your program runs the basic attack this work improves on: one table of forward values, then a backward lookup.
+- **Sweet32.** Karthikeyan Bhargavan and Gaëtan Leurent, “On the Practical (In-)Security of 64-bit Block Ciphers: Collision Attacks on HTTP over TLS and OpenVPN,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security (CCS), 2016, pp. 456–467. [doi:10.1145/2976749.2978423](https://doi.org/10.1145/2976749.2978423). Sweet32: The attack sections state the traffic, collision and known-plaintext conditions needed to turn a block repeat into plaintext recovery.
+- **How Many Rounds.** Michael Luby and Charles Rackoff, “How to Construct Pseudorandom Permutations from Pseudorandom Functions,” SIAM Journal on Computing, vol. 17, no. 2, 1988, pp. 373–386. [doi:10.1137/0217022](https://doi.org/10.1137/0217022). How Many Rounds?: The theorem separates the three-round pseudorandom-permutation result from the four-round strong result under independent pseudorandom round functions.
+- **How Many Rounds.** Josef Pieprzyk, “How to Construct Pseudorandom Permutations from Single Pseudorandom Functions,” Advances in Cryptology — EUROCRYPT ’90, 1991, pp. 140–150. [doi:10.1007/3-540-46877-3_12](https://doi.org/10.1007/3-540-46877-3_12). How Many Rounds?: How to build a pseudorandom permutation from one pseudorandom function rather than the independent round functions Luby and Rackoff assume. Read it after the swap test, which shows that simply reusing one function in every round of this four-round network is not enough.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Nonce Collision](https://systemslibrarian.github.io/crypto-lab-nonce-collision/)
+- [Collision Vault](https://systemslibrarian.github.io/crypto-lab-collision-vault/)
+- [Biham Lens](https://systemslibrarian.github.io/crypto-lab-biham-lens/)
+- [Iron Serpent](https://systemslibrarian.github.io/crypto-lab-iron-serpent/)
+- [AES Modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ## Performance
 

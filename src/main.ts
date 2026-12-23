@@ -20,7 +20,6 @@ import { renderSweet32Panel } from './ui/sweet32Panel';
 import { renderVectorsPanel } from './ui/vectorsPanel';
 import { renderRoundsPanel } from './ui/roundsPanel';
 import { mountFeistelForgeChallenge } from './student-challenge';
-import { readingSectionMarkup } from './reading';
 
 type Renderer = (root: HTMLElement) => void;
 
@@ -104,9 +103,6 @@ function start(): void {
       activate(tabs[wrapped].dataset.panel as string, true);
     });
   });
-  const reading = document.getElementById('lecture-reading');
-  if (!reading) throw new Error('Further reading mount point is missing.');
-  reading.innerHTML = readingSectionMarkup();
   activate(challengePanelFromHash() ?? 'round', false);
   window.addEventListener('hashchange', () => {
     const panel = challengePanelFromHash();

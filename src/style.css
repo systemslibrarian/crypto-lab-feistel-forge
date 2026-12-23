@@ -874,9 +874,6 @@ body {
   font-size: 0.88rem;
   text-align: center;
 }
-.footer-links {
-  margin-bottom: 0.6rem;
-}
 
 /* Shared Challenge rollout: the callout follows the unchanged hero, the
    workspace is the final tab, and reading stays visible outside <main>. */
@@ -941,27 +938,29 @@ body {
   align-items: center;
   min-height: 24px;
 }
-.reading-section {
+/* Further reading and Related demos are written by scripts/reading-sync.mjs from
+   src/reading.json and src/related.json. */
+#further-reading {
   margin: 2rem 0;
   padding: 1.35rem clamp(1rem, 4vw, 2.5rem);
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   background-color: var(--surface);
 }
-.reading-section h2 {
+#further-reading h2 {
   display: inline-block;
   margin: 0;
   padding-bottom: 0.35rem;
   border-bottom: 3px solid var(--accent);
 }
-.reading-section > p,
-.reading-why { color: var(--text-dim); }
-.reading-refs {
+#further-reading > p { color: var(--text-dim); }
+#further-reading li > strong {
   color: var(--accent);
   font-weight: 700;
 }
-.reading-list { padding-left: 1.25rem; }
-.reading-list li { margin: 1rem 0; overflow-wrap: anywhere; }
+#further-reading ul { padding-left: 1.25rem; }
+#further-reading li { margin: 1rem 0; overflow-wrap: anywhere; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0; padding: 0; list-style: none; }
 
 /* ── Motion ──────────────────────────────────────────────────────────────── */
 

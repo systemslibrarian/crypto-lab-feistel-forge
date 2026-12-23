@@ -13,7 +13,6 @@ import {
   CHALLENGE_OPERATION_BUDGET,
   createFeistelRecoveryChallenge,
 } from './challenge/feistel-recovery';
-import { withReading } from './reading';
 
 export const PYTHON_STARTER = starter;
 export const PYTHON_MEET_IN_THE_MIDDLE = solution;
@@ -32,7 +31,7 @@ const exercise: StudentExercise<Uint8Array> = {
     explanation:
       `Recovery success is the fraction of fresh reduced-space 2DES trials for which K1||K2 reproduces both known pairs. The reference search is exact across two ${CHALLENGE_KEY_BITS}-bit key slices; blind guessing has probability one in ${CHALLENGE_KEY_COUNT * CHALLENGE_KEY_COUNT}.`,
   },
-  card: withReading('challenge', {
+  card: {
     construction:
       `Real 16-round DES under two fresh keys drawn from a public ${CHALLENGE_KEY_BITS}-bit slice per side, with two fresh known plaintext/ciphertext pairs.`,
     game:
@@ -41,7 +40,14 @@ const exercise: StudentExercise<Uint8Array> = {
       `${CHALLENGE_OPERATION_BUDGET} counted DES encryptions or decryptions, enough for both complete key slices and the second-pair check.`,
     predict:
       'The meet-in-the-middle program should recover every generated pair. A blind 16-byte answer should not reproduce even the first pair.',
-  }),
+    // The card's reading note and link, as the shared withReadingNotes helper wrote them
+    // before the Further reading list moved to src/reading.json (the same paper is listed
+    // there for the Challenge).
+    notes: [
+      'Read: W. Diffie and M.E. Hellman, “Special Feature Exhaustive Cryptanalysis of the NBS Data Encryption Standard,” Computer, vol. 10, no. 6, 1977, pp. 74–84. The reduced-keyspace exercise implements the paper’s forward table and backward lookup, then checks a second known pair.',
+    ],
+    links: [{ href: 'https://doi.org/10.1109/c-m.1977.217750', label: 'Diffie and Hellman (1977), via its DOI' }],
+  },
   starter: 'async function attack(_oracle) { return new Uint8Array(16); }',
   python: {
     starter,

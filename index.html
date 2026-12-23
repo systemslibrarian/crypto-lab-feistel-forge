@@ -222,17 +222,41 @@
         </section>
       </main>
 
-      <section id="lecture-reading" class="reading-section" aria-labelledby="lecture-reading-title"></section>
+      <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>One Round, Same Circuit Both Ways.</strong> National Institute of Standards and Technology, “Data Encryption Standard (DES),” Federal Information Processing Standards Publication 46-3, 1999. <a href="https://csrc.nist.gov/pubs/fips/46-3/final" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. One Round: Use the standard’s initial permutation, round, key-schedule and final-permutation tables to audit the stepped DES trace. Same Circuit Both Ways: The encryption and decryption definitions show the same Feistel circuit consuming the round keys in opposite order.</li>
+      <li><strong>Same Circuit Both Ways.</strong> Judy H. Moore and Gustavus J. Simmons, “Cycle Structure of the DES with Weak and Semi-Weak Keys,” Advances in Cryptology — CRYPTO ’86, 1987, pp. 9–32. <a href="https://doi.org/10.1007/3-540-47721-7_2" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-47721-7_2</a>. Same Circuit Both Ways: A study of the cycle structure of DES under its weak and semi-weak keys, the keys this exhibit refuses by default and then runs: under a weak key encrypting twice returns the plaintext, and a semi-weak key undoes its partner key’s encryption.</li>
+      <li><strong>Complementation.</strong> Charles Bouillaguet, Orr Dunkelman, Gaëtan Leurent and Pierre-Alain Fouque, “Another Look at Complementation Properties,” Fast Software Encryption — FSE 2010, 2010, pp. 347–364. <a href="https://doi.org/10.1007/978-3-642-13858-4_20" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-642-13858-4_20</a>. Complementation: A later look at complementation properties, the kind of symmetry this exhibit measures in DES: complement the key and the plaintext and the ciphertext comes out complemented, which here takes one bit off a chosen-plaintext key search.</li>
+      <li><strong>2DES Meet-in-the-Middle, Challenge.</strong> W. Diffie and M.E. Hellman, “Special Feature Exhaustive Cryptanalysis of the NBS Data Encryption Standard,” Computer, vol. 10, no. 6, 1977, pp. 74–84. <a href="https://doi.org/10.1109/c-m.1977.217750" target="_blank" rel="noopener noreferrer">doi:10.1109/c-m.1977.217750</a>. 2DES Meet-in-the-Middle: The double-encryption discussion gives the meet-in-the-middle work estimate and explains why additional known pairs sieve false candidates. Challenge: The reduced-keyspace exercise implements the paper’s forward table and backward lookup, then checks a second known pair.</li>
+      <li><strong>2DES Meet-in-the-Middle, Challenge.</strong> Paul C. van Oorschot and Michael J. Wiener, “Improving Implementable Meet-in-the-Middle Attacks by Orders of Magnitude,” Advances in Cryptology — CRYPTO ’96, 1996, pp. 229–236. <a href="https://doi.org/10.1007/3-540-68697-5_18" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-68697-5_18</a>. 2DES Meet-in-the-Middle: Later work that makes meet-in-the-middle attacks cheaper to carry out in practice, by orders of magnitude as its title says; read it after the full-width figures this exhibit projects from your own run. Challenge: Your program runs the basic attack this work improves on: one table of forward values, then a backward lookup.</li>
+      <li><strong>Sweet32.</strong> Karthikeyan Bhargavan and Gaëtan Leurent, “On the Practical (In-)Security of 64-bit Block Ciphers: Collision Attacks on HTTP over TLS and OpenVPN,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security (CCS), 2016, pp. 456–467. <a href="https://doi.org/10.1145/2976749.2978423" target="_blank" rel="noopener noreferrer">doi:10.1145/2976749.2978423</a>. Sweet32: The attack sections state the traffic, collision and known-plaintext conditions needed to turn a block repeat into plaintext recovery.</li>
+      <li><strong>How Many Rounds.</strong> Michael Luby and Charles Rackoff, “How to Construct Pseudorandom Permutations from Pseudorandom Functions,” SIAM Journal on Computing, vol. 17, no. 2, 1988, pp. 373–386. <a href="https://doi.org/10.1137/0217022" target="_blank" rel="noopener noreferrer">doi:10.1137/0217022</a>. How Many Rounds?: The theorem separates the three-round pseudorandom-permutation result from the four-round strong result under independent pseudorandom round functions.</li>
+      <li><strong>How Many Rounds.</strong> Josef Pieprzyk, “How to Construct Pseudorandom Permutations from Single Pseudorandom Functions,” Advances in Cryptology — EUROCRYPT ’90, 1991, pp. 140–150. <a href="https://doi.org/10.1007/3-540-46877-3_12" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-46877-3_12</a>. How Many Rounds?: How to build a pseudorandom permutation from one pseudorandom function rather than the independent round functions Luby and Rackoff assume. Read it after the swap test, which shows that simply reusing one function in every round of this four-round network is not enough.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+
+      <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-nonce-collision/">Nonce Collision</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-collision-vault/">Collision Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-biham-lens/">Biham Lens</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-iron-serpent/">Iron Serpent</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/">AES Modes</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
       <footer class="scripture-footer">
-        <p class="footer-links">
-          Related demos:
-          <a href="https://systemslibrarian.github.io/crypto-lab-nonce-collision/" target="_blank" rel="noopener noreferrer">crypto-lab-nonce-collision</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-collision-vault/" target="_blank" rel="noopener noreferrer">crypto-lab-collision-vault</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-biham-lens/" target="_blank" rel="noopener noreferrer">crypto-lab-biham-lens</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-iron-serpent/" target="_blank" rel="noopener noreferrer">crypto-lab-iron-serpent</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/" target="_blank" rel="noopener noreferrer">crypto-lab-aes-modes</a>
-        </p>
         <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
       </footer>
     </div>

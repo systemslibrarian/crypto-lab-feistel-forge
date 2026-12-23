@@ -1,0 +1,131 @@
+{
+  "checkedUtc": "2026-12-23",
+  "scope": "One record per DOI entry in src/reading.json. Metadata from OpenAlex (Crossref and doi.org cannot be fetched from the checking machine); title, year and first author compared with the Master Catalog row named by catalogId.",
+  "records": [
+    {
+      "doi": "10.1007/3-540-47721-7_2",
+      "title": "Cycle Structure of the DES with Weak and Semi-Weak Keys",
+      "authors": [
+        "Judy Hennessey Moore",
+        "Gustavus J. Simmons"
+      ],
+      "year": 2007,
+      "venue": "Springer eBooks",
+      "pages": "9–32",
+      "catalogId": "CM734",
+      "citation": "Judy H. Moore and Gustavus J. Simmons, “Cycle Structure of the DES with Weak and Semi-Weak Keys,” Advances in Cryptology — CRYPTO ’86, 1987, pp. 9–32.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-47721-7_2",
+      "catalogYearAtCheck": 1987,
+      "catalogIdentityStatus": "DOI, title and first author Judy H. Moore matched the Master Catalog row (1987, CRYPTO ’86 proceedings); OpenAlex gives 2007-04-05, a later date for the same Springer chapter (venue “Springer eBooks”, pp. 9–32). OpenAlex has no abstract, so the note says only what the title states about the paper."
+    },
+    {
+      "doi": "10.1007/978-3-642-13858-4_20",
+      "title": "Another Look at Complementation Properties",
+      "authors": [
+        "Charles Bouillaguet",
+        "Orr Dunkelman",
+        "Gaëtan Leurent",
+        "Pierre-Alain Fouque"
+      ],
+      "year": 2010,
+      "venue": "Lecture notes in computer science",
+      "pages": "347–364",
+      "catalogId": "CL23266",
+      "citation": "Charles Bouillaguet, Orr Dunkelman, Gaëtan Leurent and Pierre-Alain Fouque, “Another Look at Complementation Properties,” Fast Software Encryption — FSE 2010, 2010, pp. 347–364.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-642-13858-4_20",
+      "catalogYearAtCheck": 2010,
+      "catalogIdentityStatus": "DOI, title, year and first author Charles Bouillaguet matched the Master Catalog row. OpenAlex has no abstract, so the note says only what the title states about the paper.",
+      "volume": "6147"
+    },
+    {
+      "doi": "10.1109/c-m.1977.217750",
+      "title": "Special Feature Exhaustive Cryptanalysis of the NBS Data Encryption Standard",
+      "authors": [
+        "Whitfield Diffie",
+        "Martin E. Hellman"
+      ],
+      "year": 1977,
+      "venue": "Computer",
+      "pages": "74–84",
+      "catalogId": "CL18214",
+      "citation": "W. Diffie and M.E. Hellman, “Special Feature Exhaustive Cryptanalysis of the NBS Data Encryption Standard,” Computer, vol. 10, no. 6, 1977, pp. 74–84.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/c-m.1977.217750",
+      "catalogYearAtCheck": 1960,
+      "catalogIdentityStatus": "DOI, title and first author W. Diffie matched the Master Catalog row; OpenAlex gives 1977 (Computer 10(6), June 1977), the catalog row says 1960, so the citation keeps 1977. OpenAlex has only the opening sentences as an abstract; the note keeps the text checked on 2026-12-13.",
+      "volume": "10",
+      "issue": "6"
+    },
+    {
+      "doi": "10.1007/3-540-68697-5_18",
+      "title": "Improving Implementable Meet-in-the-Middle Attacks by Orders of Magnitude",
+      "authors": [
+        "Paul C. van Oorschot",
+        "Michael J. Wiener"
+      ],
+      "year": 1996,
+      "venue": "Lecture notes in computer science",
+      "pages": "229–236",
+      "catalogId": "CL16139",
+      "citation": "Paul C. van Oorschot and Michael J. Wiener, “Improving Implementable Meet-in-the-Middle Attacks by Orders of Magnitude,” Advances in Cryptology — CRYPTO ’96, 1996, pp. 229–236.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-68697-5_18",
+      "catalogYearAtCheck": 1996,
+      "catalogIdentityStatus": "DOI, title, year and first author Paul C. van Oorschot matched the Master Catalog row. OpenAlex has no abstract, so the note says only what the title states about the paper."
+    },
+    {
+      "doi": "10.1145/2976749.2978423",
+      "title": "On the Practical (In-)Security of 64-bit Block Ciphers: Collision Attacks on HTTP over TLS and OpenVPN",
+      "authors": [
+        "Karthikeyan Bhargavan",
+        "Gaëtan Leurent"
+      ],
+      "year": 2016,
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "456–467",
+      "catalogId": "EP2016-0798",
+      "citation": "Karthikeyan Bhargavan and Gaëtan Leurent, “On the Practical (In-)Security of 64-bit Block Ciphers: Collision Attacks on HTTP over TLS and OpenVPN,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security (CCS), 2016, pp. 456–467.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2976749.2978423",
+      "catalogYearAtCheck": 2016,
+      "catalogIdentityStatus": "Title, year and first author Karthikeyan Bhargavan matched the Master Catalog row, which records the IACR ePrint version (2016/798) without a DOI; this DOI is the published CCS 2016 version of the same paper. The note was checked against the OpenAlex abstract."
+    },
+    {
+      "doi": "10.1137/0217022",
+      "title": "How to Construct Pseudorandom Permutations from Pseudorandom Functions",
+      "authors": [
+        "Michael G. Luby",
+        "Charles Rackoff"
+      ],
+      "year": 1988,
+      "venue": "SIAM Journal on Computing",
+      "pages": "373–386",
+      "catalogId": "CL19015",
+      "citation": "Michael Luby and Charles Rackoff, “How to Construct Pseudorandom Permutations from Pseudorandom Functions,” SIAM Journal on Computing, vol. 17, no. 2, 1988, pp. 373–386.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1137/0217022",
+      "catalogYearAtCheck": 1988,
+      "catalogIdentityStatus": "DOI, title, year and first author Michael Luby matched the Master Catalog row. The note was checked against the OpenAlex abstract.",
+      "volume": "17",
+      "issue": "2"
+    },
+    {
+      "doi": "10.1007/3-540-46877-3_12",
+      "title": "How to Construct Pseudorandom Permutations from Single Pseudorandom Functions",
+      "authors": [
+        "Josef Pieprzyk"
+      ],
+      "year": 1991,
+      "venue": "Lecture notes in computer science",
+      "pages": "140–150",
+      "catalogId": "CM529",
+      "citation": "Josef Pieprzyk, “How to Construct Pseudorandom Permutations from Single Pseudorandom Functions,” Advances in Cryptology — EUROCRYPT ’90, 1991, pp. 140–150.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-46877-3_12",
+      "catalogYearAtCheck": 1991,
+      "catalogIdentityStatus": "DOI, title, year and first author Josef Pieprzyk matched the Master Catalog row. OpenAlex has no abstract, so the note says only what the title states about the paper."
+    }
+  ]
+}
