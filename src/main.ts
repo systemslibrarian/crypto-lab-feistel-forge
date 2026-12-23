@@ -86,6 +86,10 @@ function start(): void {
         history.replaceState(null, '', `${location.pathname}${location.search}`);
       }
       activate(name, false);
+      // A click shows the panel from its top, just under the site header (the
+      // panel's scroll-margin-top). Only on a click: arrow keys keep the focused
+      // tab in view, and the first load does not scroll at all.
+      panelFor(name).scrollIntoView({ block: 'start' });
     });
     // Arrow-key navigation is what a tablist owes a keyboard user; without it
     // the roving tabindex traps them on whichever tab is selected.

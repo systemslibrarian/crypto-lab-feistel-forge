@@ -185,27 +185,18 @@
         </aside>
       </div>
 
-      <aside class="challenge-callout" aria-label="Challenge entry">
-        <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
-      </aside>
-
-      <p class="scope-note">
-        <strong>Not production cryptography.</strong> DES is broken and has been withdrawn since
-        2005; nothing here is constant-time, and the CBC in this page is unauthenticated. Every
-        cipher operation on this page is real — no simulated math — and the two places where a
-        result is arranged rather than found say so on screen, permanently.
-      </p>
+      <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
 
       <nav class="tabs" aria-label="Exhibits">
-        <div class="tab-list" role="tablist" aria-label="Feistel Forge exhibits">
-          <button class="tab-btn" role="tab" id="tab-round" aria-selected="true" aria-controls="panel-round" data-panel="round">One Round</button>
-          <button class="tab-btn" role="tab" id="tab-circuit" aria-selected="false" aria-controls="panel-circuit" data-panel="circuit" tabindex="-1">Same Circuit Both Ways</button>
-          <button class="tab-btn" role="tab" id="tab-complement" aria-selected="false" aria-controls="panel-complement" data-panel="complement" tabindex="-1">Complementation</button>
-          <button class="tab-btn" role="tab" id="tab-mitm" aria-selected="false" aria-controls="panel-mitm" data-panel="mitm" tabindex="-1">2DES Meet-in-the-Middle</button>
-          <button class="tab-btn" role="tab" id="tab-sweet32" aria-selected="false" aria-controls="panel-sweet32" data-panel="sweet32" tabindex="-1">Sweet32</button>
-          <button class="tab-btn" role="tab" id="tab-vectors" aria-selected="false" aria-controls="panel-vectors" data-panel="vectors" tabindex="-1">CAVP Vectors</button>
-          <button class="tab-btn" role="tab" id="tab-rounds" aria-selected="false" aria-controls="panel-rounds" data-panel="rounds" tabindex="-1">How Many Rounds?</button>
-          <button class="tab-btn" role="tab" id="tab-challenge" aria-selected="false" aria-controls="panel-challenge" data-panel="challenge" tabindex="-1">Challenge</button>
+        <div class="tab-list exhibit-strip" role="tablist" aria-label="Feistel Forge exhibits">
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-round" aria-selected="true" aria-controls="panel-round" data-panel="round"><span class="exhibit-strip-num" aria-hidden="true">01</span> One Round</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-circuit" aria-selected="false" aria-controls="panel-circuit" data-panel="circuit" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">02</span> Same Circuit Both Ways</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-complement" aria-selected="false" aria-controls="panel-complement" data-panel="complement" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">03</span> Complementation</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-mitm" aria-selected="false" aria-controls="panel-mitm" data-panel="mitm" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">04</span> 2DES Meet-in-the-Middle</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-sweet32" aria-selected="false" aria-controls="panel-sweet32" data-panel="sweet32" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">05</span> Sweet32</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-vectors" aria-selected="false" aria-controls="panel-vectors" data-panel="vectors" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">06</span> CAVP Vectors</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-rounds" aria-selected="false" aria-controls="panel-rounds" data-panel="rounds" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">07</span> How Many Rounds?</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-challenge" aria-selected="false" aria-controls="panel-challenge" data-panel="challenge" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">08</span> Challenge</button>
         </div>
       </nav>
 
@@ -220,6 +211,12 @@
         <section id="panel-challenge" class="panel challenge-shell" role="tabpanel" aria-labelledby="tab-challenge" tabindex="0" hidden>
           <div id="challenge"></div>
         </section>
+        <p class="scope-note">
+          <strong>Not production cryptography.</strong> DES is broken and has been withdrawn since
+          2005; nothing here is constant-time, and the CBC in this page is unauthenticated. Every
+          cipher operation on this page is real — no simulated math — and the two places where a
+          result is arranged rather than found say so on screen, permanently.
+        </p>
       </main>
 
       <!-- BEGIN GENERATED FURTHER READING -->
