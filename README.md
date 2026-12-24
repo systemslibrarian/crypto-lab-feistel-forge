@@ -345,7 +345,7 @@ suites touches the network.
 
 **289 unit tests** across 12 files (`npm test`, which also runs the **19
 Python kit tests** when Python 3.10 or newer is installed), plus **4 production
-accessibility configurations** and **196 cross-browser claim, Challenge and
+accessibility configurations** and **200 cross-browser claim, Challenge and
 Further-reading checks**. `npm run test:challenge-mutations` makes 22 deliberate
 mistakes in the Challenge game and checks that a named test catches each one.
 
@@ -434,6 +434,14 @@ The research papers and specifications behind this lab: where each construction 
 - [AES Modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/)
 
 <!-- END GENERATED RELATED DEMOS -->
+
+### How the related labs connect to this one
+
+- [Nonce Collision](https://systemslibrarian.github.io/crypto-lab-nonce-collision/) — the same birthday bound, in the nonce space instead of the block space
+- [Collision Vault](https://systemslibrarian.github.io/crypto-lab-collision-vault/) — the same bound again, on hash outputs, with real published collisions
+- [Biham Lens](https://systemslibrarian.github.io/crypto-lab-biham-lens/) — differential cryptanalysis, the technique that broke reduced-round DES
+- [Iron Serpent](https://systemslibrarian.github.io/crypto-lab-iron-serpent/) — the SPN construction Feistel is the alternative to
+- [AES Modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/) — what a 128-bit block does to the same modes
 
 ## Performance
 

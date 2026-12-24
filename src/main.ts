@@ -75,6 +75,17 @@ function challengePanelFromHash(): string | null {
   return null;
 }
 
+/** Lands a link to Further reading, and to #lecture-reading, the address the section had before.
+ * It runs after the first panel is drawn, because the panel above pushes the section down. */
+function landOnReading(): void {
+  if (location.hash === '#lecture-reading') {
+    history.replaceState(null, '', `${location.pathname}${location.search}#further-reading`);
+  }
+  if (location.hash === '#further-reading') {
+    document.getElementById('further-reading')?.scrollIntoView({ block: 'start' });
+  }
+}
+
 function start(): void {
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tab-btn')];
   tabs.forEach((tab, index) => {
@@ -108,9 +119,11 @@ function start(): void {
     });
   });
   activate(challengePanelFromHash() ?? 'round', false);
+  landOnReading();
   window.addEventListener('hashchange', () => {
     const panel = challengePanelFromHash();
     if (panel) activate(panel, false);
+    landOnReading();
   });
 }
 

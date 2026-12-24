@@ -27,3 +27,12 @@ test('Further reading is visible outside main with pinned sources and matching D
   await page.getByRole('tab', { name: /Challenge/ }).click();
   await expect(section).toBeVisible();
 });
+
+test('the old reading address still lands on Further reading, clear of the sticky header', async ({ page }) => {
+  await page.goto('./#lecture-reading');
+  await expect(page).toHaveURL(/#further-reading$/);
+  const section = page.locator('#further-reading');
+  await expect(section).toBeInViewport();
+  const header = await page.locator('.cl-topbar').boundingBox();
+  await expect.poll(async () => (await section.boundingBox())!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+});
