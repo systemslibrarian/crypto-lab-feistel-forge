@@ -159,18 +159,23 @@ describe('the round functions really are destructive', () => {
     const f = roundFunctionById('des');
     const pack = (b: Uint8Array): number => ((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0;
     const inputs = 2 ** 22;
-    const seen = new Set<number>();
+    const outputs = new Uint32Array(inputs);
     const right = new Uint8Array(4);
     for (let v = 0; v < inputs; v++) {
       right[0] = (v >>> 24) & 0xff;
       right[1] = (v >>> 16) & 0xff;
       right[2] = (v >>> 8) & 0xff;
       right[3] = v & 0xff;
-      seen.add(pack(f.apply(right, subkey)));
+      outputs[v] = pack(f.apply(right, subkey));
     }
-    const ratio = inputs / seen.size;
+    // Counting distinct values in a sorted typed array gives the same number as a
+    // Set of four million entries, without the memory traffic that made this slow.
+    outputs.sort();
+    let distinct = 1;
+    for (let i = 1; i < inputs; i++) if (outputs[i] !== outputs[i - 1]) distinct++;
+    const ratio = inputs / distinct;
     // Real collisions — f is not injective …
-    expect(seen.size).toBeLessThan(inputs);
+    expect(distinct).toBeLessThan(inputs);
     // … but about one input per output, not 65 536 of them.
     expect(ratio).toBeLessThan(1.5);
     expect(ratio).toBeGreaterThan(1);
