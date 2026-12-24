@@ -210,7 +210,8 @@ body {
 
 /* ── Scope note ──────────────────────────────────────────────────────────── */
 
-.scope-note {
+/* #app, or the page-wide `#app p` margin wins and the note touches the panel above it. */
+#app .scope-note {
   border: 1px solid var(--border);
   border-left: 4px solid var(--accent);
   border-radius: var(--radius);
@@ -220,7 +221,7 @@ body {
   color: var(--text-dim);
   font-size: 0.92rem;
 }
-.scope-note strong {
+#app .scope-note strong {
   color: var(--text);
 }
 

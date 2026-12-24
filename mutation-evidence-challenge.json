@@ -1,143 +1,143 @@
 {
-  "recordedAt": "2026-12-24T09:40:58.765Z",
+  "recordedAt": "2026-12-24T09:52:36.282Z",
   "baselinePassed": true,
-  "baselineArtifactSha256": "484b8c623f447aa6497a2f6a8baf56fe1109c4c93356197337858237369c69e0",
+  "baselineArtifactSha256": "a64bf9816bd6b7b32e706066450bbee2eaacb45c84971896365caec25db7a928",
   "sourceSha256": "8b7b7f9012f6e57a78642924a37a5085351a3777b8bbc26fe048b74007c50510",
   "mutations": [
     {
       "name": "first-pair condition omitted",
       "owner": "requires both independent pair checks and rejects wrong keys",
-      "mutantArtifactSha256": "8f416db74e7ce1a96d2a8dd5144073aece5994df359acc578cdde4bbd3141c3e",
+      "mutantArtifactSha256": "1d0d5b06f9dc25fda14ef0724dd36f2c19ab41a1799dc003082a8a3d369111b4",
       "killed": true
     },
     {
       "name": "second-pair condition omitted",
       "owner": "requires both independent pair checks and rejects wrong keys",
-      "mutantArtifactSha256": "29835ca178e6658ee1d2e115dd5ca6cb61460e16a229563d6d9676ee23c2a497",
+      "mutantArtifactSha256": "3330fcc2382d036f0c9873334a6c71cd329c4daee692a4267ac514530fde63c8",
       "killed": true
     },
     {
       "name": "three-number answer accepted",
       "owner": "as the Python kit does",
-      "mutantArtifactSha256": "4606cea9182276a3c17f1202038795491e6af1b40f3d1fb2c9bf2c4bed167fa8",
+      "mutantArtifactSha256": "75a2a038d5030e5ced0c210878a10e765ae5b9646404f5c2cde402a0d37d2a6d",
       "killed": true
     },
     {
       "name": "key number 256 accepted",
       "owner": "fails closed on wrong result and oracle schemas",
-      "mutantArtifactSha256": "4db042742e44bfb816ff01631923b26defb918bea425c2f25bada2768f47854b",
+      "mutantArtifactSha256": "33bea46c6d27a8c12bb0de90338474ad1eb84627a7ac14b44ab735b9b468a251",
       "killed": true
     },
     {
       "name": "seven-byte oracle block accepted",
       "owner": "fails closed on wrong result and oracle schemas",
-      "mutantArtifactSha256": "7d8f86ce2c8929921fda39989fb990a9fe2d0418ba498445495100c4f78249bb",
+      "mutantArtifactSha256": "ee5361a02782199be57c7a1b9dbfb72605c98eb5a0e7b3fea1fe2eafd5454410",
       "killed": true
     },
     {
       "name": "empty list of key numbers accepted",
       "owner": "as the Python kit does",
-      "mutantArtifactSha256": "b42f3c4d3173fd5b34f79e53cac7140e8ef4b07789f3aab0169297588f59614a",
+      "mutantArtifactSha256": "4cb29738c9643dbd9cef9ee12062021fb560680bf716a4f5cd7742acaeb51d5e",
       "killed": true
     },
     {
       "name": "out-of-range number inside a key list accepted",
       "owner": "as the Python kit does",
-      "mutantArtifactSha256": "a150eaa17814cb00e8ab37ebf724be79d00c4e5fbe94f71c9a96310520140574",
+      "mutantArtifactSha256": "f9f2d1e37f9dbb190ed887a341d92b2211698557e2e449fdc29ea433f122a4f1",
       "killed": true
     },
     {
       "name": "equal sampled keys accepted",
       "owner": "refuses malformed platform samples before exposing an oracle",
-      "mutantArtifactSha256": "1c7943c458fad28db60a5ce40767825e1fdb05075f86cd426a55c10b0850e493",
+      "mutantArtifactSha256": "7112ad3985ff91e7b53bc4aa2949a2f9578b86f796fd8446f274473b66ec5c30",
       "killed": true
     },
     {
       "name": "repeated sampled plaintext accepted",
       "owner": "refuses malformed platform samples before exposing an oracle",
-      "mutantArtifactSha256": "2cac3e3c279b09850eacc51c435fca2cd6dd654f13daadba5617e175e63882b2",
+      "mutantArtifactSha256": "05e5cd921e165ed3bb0964f8965a7a76fa52ecd90d4709a85e931e0cd6c04aaf",
       "killed": true
     },
     {
       "name": "521st query accepted",
       "owner": "enforces the query and public-call budgets",
-      "mutantArtifactSha256": "a87800c3f1faa2a0b39442e35b8133c86fdcfb42d2f6029434d428c561640e8e",
+      "mutantArtifactSha256": "77aeab8b577bcbf6c8151541c6683d29796e96fb718c9f1250741d1b07419ae2",
       "killed": true
     },
     {
       "name": "third public info call accepted",
       "owner": "enforces the query and public-call budgets",
-      "mutantArtifactSha256": "3dc9639ab3821e6466f72ae373e6ba1cccd6561d129c27557822953fbb4f88ca",
+      "mutantArtifactSha256": "5c671c93b006e1db2b5f80b1387898de0a3eda6dc75674ac66364d18daf97577",
       "killed": true
     },
     {
       "name": "a list of key numbers charged as one query",
       "owner": "enforces the query and public-call budgets",
-      "mutantArtifactSha256": "d4421dbd1936c7595f9973a88d9d612a32730e840e9284542ddb158bc740aefd",
+      "mutantArtifactSha256": "a4af1ce7dc1eaf3d6ec9a8ffc5b8d900d938356b57c4d09e9f31577ca38ba2ed",
       "killed": true
     },
     {
       "name": "query cost ignores the length of the list",
       "owner": "enforces the query and public-call budgets",
-      "mutantArtifactSha256": "9c03f7004910e2c85adcb6c6dddca35e49b534071376a8ed30c1b570c4ddc787",
+      "mutantArtifactSha256": "c3e8736b82b3455a798aa4c1cb43b21d42e96c3f176b4edbb7c6403f24ac781c",
       "killed": true
     },
     {
       "name": "encrypt oracle decrypts instead",
       "owner": "accepts an independently searched lower-slice key-number pair",
-      "mutantArtifactSha256": "9666d496d25634f2c9a4daca4fe868c174fe83348db562c8df43d3cc6c84e9c6",
+      "mutantArtifactSha256": "9dedba9823e3aeaf5bd0405c44cf8ddc68dbef34001d0011dd1af4562b42dc12",
       "killed": true
     },
     {
       "name": "decrypt oracle encrypts instead",
       "owner": "accepts an independently searched lower-slice key-number pair",
-      "mutantArtifactSha256": "e6dc6b226de24e5e87778d1c81133217f7e9f2cd460302a616f62ccf6231c78e",
+      "mutantArtifactSha256": "9b5ebd5956cbc7f980f8b979856594330abb6e6ef80a935687a64898d6919110",
       "killed": true
     },
     {
       "name": "returned key numbers swapped by checker",
       "owner": "accepts an independently searched lower-slice key-number pair",
-      "mutantArtifactSha256": "55c583f4c52bcb4fd44feb03ea3533e5a269f23dbae4c01bc919d441ccf231d4",
+      "mutantArtifactSha256": "339f2855054cadfeeb130950b52cd1c022b5dcf41e0157594a28508c2ca94343",
       "killed": true
     },
     {
       "name": "record counts calls instead of queries",
       "owner": "accepts an independently searched lower-slice key-number pair",
-      "mutantArtifactSha256": "1200bfdabbeb07af57bed13299c55be2b1f7f92e7b52397c3897f720637d1444",
+      "mutantArtifactSha256": "7087b9bc28f1f4e67800ab0d2cabeb3dc75ee2aa6993472bb7e803574e78fc12",
       "killed": true
     },
     {
       "name": "info discloses the secret key base",
       "owner": "info() discloses only the slice size, the budget and the two known pairs",
-      "mutantArtifactSha256": "96b780fc2e2a3a5edfb5c566c8cec6a2a4d43d3079b79808b61c459622a3191e",
+      "mutantArtifactSha256": "99322a37639cb4f788aface2ce05d001c56311afd34c03abf54c342e8289a14b",
       "killed": true
     },
     {
       "name": "public fixed key base",
       "owner": "games with the default platform differ, and their keys are not in the public 0101… slice",
-      "mutantArtifactSha256": "6b9a48e4ba666976c2381edf3d40e255a76e67b13e2a11f1844d2ca6fc7b5090",
+      "mutantArtifactSha256": "751de11ab2d3ccf2dc2afd5566388ee138f9d43a26aeb5254ac5468b8113d6c4",
       "killed": true
     },
     {
       "name": "fixed first plaintext",
       "owner": "draws fresh secret key bits, key numbers and plaintexts with crypto randomness",
-      "mutantArtifactSha256": "d81006fd1e2fdc1912376f816b9b4bb930fa4af643fe7a278f05a1c72db63295",
+      "mutantArtifactSha256": "0bb164b6853e15c2f4c59f8d69fbf93c112ac2e0f02a81fa076e336c3481f720",
       "killed": true
     },
     {
       "name": "fixed first key number",
       "owner": "draws fresh secret key bits, key numbers and plaintexts with crypto randomness",
-      "mutantArtifactSha256": "a5c93b261437315f81366998797d2dc6c9b501d7f36b5f0c6a22e48e7fcdce28",
+      "mutantArtifactSha256": "2261c9d945ae735cbc29237301795b768544a219c7943ce6ebc0df62fee2428b",
       "killed": true
     },
     {
       "name": "second-pair failure explained as a first-pair failure",
       "owner": "explains each result in plain words",
-      "mutantArtifactSha256": "2a55dafdb5801f6d583da6640f7c9060351b5e2e30da328ae6c40718aae4f09a",
+      "mutantArtifactSha256": "ac4352247d8cf5effd32175141c55f1eb8ba18f6b4f3ae98e8c8017069fe991c",
       "killed": true
     }
   ],
   "restored": true,
-  "restoredArtifactSha256": "484b8c623f447aa6497a2f6a8baf56fe1109c4c93356197337858237369c69e0",
+  "restoredArtifactSha256": "a64bf9816bd6b7b32e706066450bbee2eaacb45c84971896365caec25db7a928",
   "allKilled": true
 }
