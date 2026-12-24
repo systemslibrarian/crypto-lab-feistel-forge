@@ -278,6 +278,10 @@ body {
 .exhibit-strip-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .exhibit-strip-item[aria-selected="true"] { border-bottom-color: var(--accent); }
 .exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--accent); }
+/* Below a wide desktop, eight in one row would cut "Complementation" at the cell edge. */
+@media (min-width: 761px) and (max-width: 1160px) {
+  .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (max-width: 760px) {
   .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* An odd last cell takes the whole row. */
