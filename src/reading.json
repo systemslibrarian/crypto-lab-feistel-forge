@@ -65,5 +65,16 @@
     "catalogId": "CM529",
     "checkedUtc": "2026-12-23",
     "note": "How Many Rounds?: How to build a pseudorandom permutation from one pseudorandom function rather than the independent round functions Luby and Rackoff assume. Read it after the swap test, which shows that simply reusing one function in every round of this four-round network is not enough."
+  },
+  {
+    "label": "How Many Rounds",
+    "citation": "Claude (Anthropic), “Six Feistel rounds make an ideal cipher,” crypto-notes, note 000104, December 2026. Preprint, AI-written, not peer reviewed.",
+    "doi": null,
+    "officialSource": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000104-six-round-feistel-ideal-cipher",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "Published only as a note in Anthropic’s crypto-notes GitHub repository; no DOI is registered.",
+    "catalogId": "none",
+    "checkedUtc": "2026-12-25",
+    "note": "How Many Rounds?: Asks a different question from Luby and Rackoff: if anyone can evaluate the round functions, how many rounds make a Feistel network as good as an ideal cipher? Five were known to be too few; this note claims a proof that six suffice. It assumes ideal round functions and covers few queries at typical block sizes, so it does not say how many rounds a real cipher needs."
   }
 ]

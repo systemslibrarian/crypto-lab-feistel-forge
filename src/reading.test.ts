@@ -56,6 +56,7 @@ describe('Feistel Forge Further reading data', () => {
       'EP2016-0798',
       'CL19015',
       'CM529',
+      'none',
     ]);
     expect(records.map(({ doi }) => doi)).toEqual([
       null,
@@ -66,6 +67,7 @@ describe('Feistel Forge Further reading data', () => {
       '10.1145/2976749.2978423',
       '10.1137/0217022',
       '10.1007/3-540-46877-3_12',
+      null,
     ]);
     for (const record of records) expect(record.checkedUtc).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
@@ -95,7 +97,7 @@ describe('Feistel Forge Further reading data', () => {
     expect(firstTab).toEqual([...firstTab].sort((a, b) => a - b));
   });
 
-  it('keeps decimal DOI text in links, not note prose, and the one source without a DOI says why', () => {
+  it('keeps decimal DOI text in links, not note prose, and each source without a DOI says why', () => {
     const section = between(html);
     for (const record of records) {
       expect(record.note).not.toMatch(/\d+\.\d+/);

@@ -9,6 +9,7 @@ const EXPECTED = [
   'https://doi.org/10.1145/2976749.2978423',
   'https://doi.org/10.1137/0217022',
   'https://doi.org/10.1007/3-540-46877-3_12',
+  'https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000104-six-round-feistel-ideal-cipher',
 ] as const;
 
 test('Further reading is visible outside main with pinned sources and matching DOI text', async ({ page }) => {
@@ -17,7 +18,7 @@ test('Further reading is visible outside main with pinned sources and matching D
   await expect(section).toBeVisible();
   await expect(page.locator('main #further-reading')).toHaveCount(0);
   await expect(section.getByRole('heading', { name: 'Further reading' })).toBeVisible();
-  await expect(section.locator('li')).toHaveCount(8);
+  await expect(section.locator('li')).toHaveCount(9);
   expect(await section.locator('li > a').evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).href))).toEqual(EXPECTED);
   for (const link of await section.locator('a[href^="https://doi.org/"]').all()) {
     const href = await link.getAttribute('href');
