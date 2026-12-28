@@ -76,7 +76,7 @@ export function mountFeistelForgeChallenge(panel: HTMLElement): StudentWorkspace
   return mountStudentWorkspace(panel, {
     exercises: [exercise],
     kind: 'Recover',
-    level: 'Beginner',
+    level: 'Intermediate',
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
     goal: `Find both keys of double DES with a meet-in-the-middle attack, using at most ${CHALLENGE_QUERY_BUDGET} queries.`,
